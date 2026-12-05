@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第9章：乘积上界的推论 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="08_product_bound.html">&larr; 上一页</a>
+  <a href="index.html">目录</a>
+  <a href="10_b4.html">下一页 &rarr;</a>
+</div>
+
+<p class="chapter-number">第9章</p>
+<h1>乘积上界的推论</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>定理5：由乘积上界导出的4个推论</li>
+<li>圈秩的约束</li>
+<li>连通分量数量之和的约束</li>
+<li>各个推论的证明与具体例子</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前提：</strong> 第5章（相补对恒等式）、第7章（推论2：$p_{c,d} \geq 1 + L_{a,b}$）、第8章（乘积上界）
+</div>
+
+<!-- ===== 定理5 ===== -->
+<h2>定理5：圈秩的推论</h2>
+
+<div class="thm-box">
+<strong>定理5（圈秩的推论）.</strong>
+假设乘积上界成立。对于相补对 $\{a,b\}$、$\{c,d\}$：
+<ol style="font-style:normal;">
+<li><strong>(i)</strong> $L_{a,b} \cdot L_{c,d} = 0$（至多只有其中一方含有环）</li>
+<li><strong>(ii)</strong> $L_{a,b} \leq 1$（圈秩至多为1）</li>
+<li><strong>(iii)</strong> $p_{a,b} = 1 \implies L_{c,d} = 0$（其中一方连通，则另一方为森林）</li>
+<li><strong>(iv)</strong> $p_{a,b} + p_{c,d} \leq 3$（连通分量数量之和至多为3）</li>
+</ol>
+</div>
+
+<p>下面分别证明上述各项。将使用乘积上界
+$p_{a,b} \cdot p_{c,d} \leq 2$
+以及推论2（$p_{c,d} \geq 1 + L_{a,b}$）。</p>
+
+<!-- ===== (iii) ===== -->
+<h3>推论 (iii) 的证明：$p_{a,b} = 1 \implies L_{c,d} = 0$</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明.</span>
+这实际上就是推论2本身。由推论2可得
+$p_{a,b} \geq 1 + L_{c,d}$。
+若 $p_{a,b} = 1$，则
+$1 \geq 1 + L_{c,d}$，
+即 $L_{c,d} \leq 0$。
+结合 $L_{c,d} \geq 0$ 可得 $L_{c,d} = 0$。
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>含义</h4>
+<p>如果 Kempe 子图 $H_{a,b}$ 是连通的（只有一个整体），
+那么互补的 $H_{c,d}$ 的所有连通分量都是树（不含环）。
+该结论甚至不需要使用乘积上界，只由推论2即可成立。</p>
+</div>
+
+<!-- ===== (i) ===== -->
+<h3>推论 (i) 的证明：$L_{a,b} \cdot L_{c,d} = 0$</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明.</span>
+假设 $L_{a,b} \geq 1$。由推论2可得
+$p_{c,d} \geq 1 + L_{a,b} \geq 2$。
+由乘积上界可知
+$p_{a,b} \cdot p_{c,d} \leq 2$。
+由于 $p_{c,d} \geq 2$，所以
+$p_{a,b} \leq 2 / p_{c,d} \leq 1$。
+又因为 $p_{a,b} \geq 1$，故 $p_{a,b} = 1$。
+由推论 (iii) 可得 $L_{c,d} = 0$。
+
+<p>对称地，若假设 $L_{c,d} \geq 1$，则可得 $L_{a,b} = 0$。
+因此，两者不可能同时 $\geq 1$，
+所以 $L_{a,b} \cdot L_{c,d} = 0$。</p>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>含义</h4>
+<p>相补对中的双方不可能同时含有环。
+“环的代价”过大：一方含有环时，另一方必须增加连通分量数，
+才能维持所需结构，因此会与乘积上界相冲突。</p>
+</div>
+
+<!-- ===== (ii) ===== -->
+<h3>推论 (ii) 的证明：$L_{a,b} \leq 1$</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明.</span>
+在推论 (i) 的证明中已经看到，如果 $L_{a,b} \geq 1$，
+则 $p_{a,b} = 1$ 且 $L_{c,d} = 0$。
+由定理2（相补对恒等式）可得：
+$$L_{a,b} = L_{a,b} + L_{c,d} = p_{a,b} + p_{c,d} - 1 - m$$
+代入 $p_{a,b} = 1$，得到
+$L_{a,b} = p_{c,d} - m$。
+
+<p>由乘积上界可得
+$p_{c,d} \leq 2 / p_{a,b} = 2$。
+又有 $m \geq 1$（根据边界结构），所以：</p>
+$$L_{a,b} = p_{c,d} - m \leq 2 - 1 = 1$$
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>含义</h4>
+<p>每个 Kempe 子图的圈秩至多为1。
+也就是说，至多只能有一个“额外的环”。
+绝大多数连通分量都是树，并且至多只有一个连通分量含有一个环。</p>
+</div>
+
+<!-- ===== (iv) ===== -->
+<h3>推论 (iv) 的证明：$p_{a,b} + p_{c,d} \leq 3$</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明.</span>
+令 $p = p_{a,b}$，$q = p_{c,d}$。已知 $p, q \geq 1$ 且
+$p \cdot q \leq 2$。现在求 $p + q$ 的最大值。
+<ul>
+<li>$p = 1, q = 2$：$p + q = 3$ ✓</li>
+<li>$p = 2, q = 1$：$p + q = 3$ ✓</li>
+<li>$p = 1, q = 1$：$p + q = 2$ ✓</li>
+</ul>
+除此以外的情况均满足 $p \cdot q > 2$。
+因此 $p + q \leq 3$。
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>含义</h4>
+<p>相补对的连通分量数之和至多为3。
+可能的组合 $(p, q)$ 只有以下三种：
+$(1,1)$、$(1,2)$、$(2,1)$。</p>
+</div>
+
+<!-- ===== まとめ表 ===== -->
+<h2>定理5的总结</h2>
+
+<div class="example-block">
+<h4>所有可能的情况</h4>
+<table>
+<tr><th>$p_{a,b}$</th><th>$p_{c,d}$</th><th>$L_{a,b}$</th><th>$L_{c,d}$</th><th>备注</th></tr>
+<tr><td>1</td><td>1</td><td>0 或 1</td><td>0</td><td>※可能出现 $L_{a,b}=1$</td></tr>
+<tr><td>1</td><td>2</td><td>0 或 1</td><td>0</td><td>※可能出现 $L_{a,b}=1$</td></tr>
+<tr><td>2</td><td>1</td><td>0</td><td>0 或 1</td><td>对称情况</td></tr>
+</table>
+<p>实际约束：当 $p = 1$ 时，
+$L \in \{0,1\}$（由相补对恒等式以及
+$p_{c,d} \leq 2$、$m \geq 1$ 得出）。
+当 $p = 2$ 时，$L = 0$。</p>
+</div>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li>由乘积上界 $p \cdot q \leq 2$，Kempe 子图的结构受到极强约束。</li>
+<li>$L \cdot L' = 0$：相补对双方不可能同时含有环。</li>
+<li>$L \leq 1$：任何 Kempe 子图的圈秩至多为1。</li>
+<li>$p + q \leq 3$：相补对的连通分量数之和至多为3。</li>
+<li>这些约束构成下一章 B4结构定理的基础。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="08_product_bound.html">&larr; 上一页：乘积上界</a>
+  <a href="index.html">目录</a>
+  <a href="10_b4.html">下一页：B4染色结构 &rarr;</a>
+</div>
+
+</body>
+</html>

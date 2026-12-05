@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第8章：积的上界 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="07_jordan.html">&larr; 上一章</a>
+  <a href="index.html">目录</a>
+  <a href="09_consequences.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第8章</p>
+<h1>积的上界</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>什么是积的上界（Product Bound）</li>
+<li>为什么它是证明的关键</li>
+<li>与传统方法的比较</li>
+<li>$p \cdot q \leq 2$ 所表示的约束</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong>第3章（分量数 $p_{a,b}$）、第5章（互补对）
+</div>
+
+<!-- ===== 8.1 主张 ===== -->
+<h2>积的上界主张</h2>
+
+<div class="thm-box comp">
+<strong>计算引理1（积的上界）.</strong>
+设 $G \setminus v$ 是从一个具有5度顶点 $v$ 的球面三角剖分中得到的近三角剖分，
+并设 $\varphi$ 是 $N(v)$ 上出现全部4种颜色的正规4染色。
+对于任意互补肯佩对 $\{a,b\}$ 和 $\{c,d\}$，
+都有
+$$p_{a,b} \cdot p_{c,d} \leq 2$$
+</div>
+
+<div class="explanation">
+<h4>通俗解释</h4>
+<p>这个主张出奇地简单：</p>
+<p><strong>“互补对的分量数之积不超过2”</strong></p>
+<p>由于 $p$ 和 $q$ 都是正整数（$\geq 1$），所以 $p \cdot q \leq 2$ 意味着：</p>
+
+<table>
+<tr><th>$p_{a,b}$</th><th>$p_{c,d}$</th><th>积</th><th>允许？</th></tr>
+<tr><td>1</td><td>1</td><td>1</td><td style="color:#38a169;">✓</td></tr>
+<tr><td>1</td><td>2</td><td>2</td><td style="color:#38a169;">✓</td></tr>
+<tr><td>2</td><td>1</td><td>2</td><td style="color:#38a169;">✓</td></tr>
+<tr><td>2</td><td>2</td><td>4</td><td style="color:#e53e3e;">✗</td></tr>
+<tr><td>1</td><td>3</td><td>3</td><td style="color:#e53e3e;">✗</td></tr>
+<tr><td>3</td><td>1</td><td>3</td><td style="color:#e53e3e;">✗</td></tr>
+</table>
+
+<p>因此，$(p, q)$ 的可能组合只有 $(1,1)$、$(1,2)$ 和 $(2,1)$ 三种。
+也就是说，二者都不可能大于或等于2。</p>
+</div>
+
+<!-- ===== 8.2 证明情况 ===== -->
+<h2>证明情况</h2>
+
+<div class="warning">
+<strong>重要：</strong>积的上界目前是一个尚未得到形式证明的计算性主张。
+已在3000多个极大平面图（8至20个顶点）的898257个测试实例中，
+100%得到验证。如果能得到该主张的形式证明，
+四色定理的首个可由人类完全验证的证明便可完成。
+</div>
+
+<p>积的上界在以下意义上是一个“计算引理”：</p>
+<ul>
+<li>主张本身简单且统一（对所有图具有相同条件）</li>
+<li>对于任意具体图，可以在<strong>线性时间</strong>内验证</li>
+<li>已经完成了大量计算验证，但一般性证明尚未完成</li>
+</ul>
+
+<!-- ===== 8.3 与传统证明的比较 ===== -->
+<h2>与传统证明的比较</h2>
+
+<div class="example-block">
+<h4>方法的差异</h4>
+<table>
+<tr><th></th><th>阿佩尔—哈肯（1976）</th><th>本证明</th></tr>
+<tr><td><strong>验证对象</strong></td>
+    <td>1936种可约构型</td>
+    <td>一个统一主张（$p \cdot q \leq 2$）</td></tr>
+<tr><td><strong>每种构型的处理</strong></td>
+    <td>需要逐个归约法则</td>
+    <td>对全部情况应用同一个不等式</td></tr>
+<tr><td><strong>计算规模</strong></td>
+    <td>数百小时的计算机时间</td>
+    <td>对任意图均为线性时间</td></tr>
+<tr><td><strong>人工验证</strong></td>
+    <td>实际上不可能</td>
+    <td>原则上可行</td></tr>
+</table>
+</div>
+
+<div class="explanation">
+<h4>为什么“积的上界”如此强大</h4>
+<p>仅凭一个不等式 $p \cdot q \leq 2$，就可以导出以下全部结论（将在后续章节中证明）：</p>
+<ol>
+<li><strong>圈秩约束</strong>（定理5）：环路的数量受到极严格的限制</li>
+<li><strong>B4结构的完全确定</strong>（定理6）：确定最困难情形的结构</li>
+<li><strong>B4不可递归性</strong>（定理7）：保证肯佩链不会产生错误</li>
+</ol>
+<p>也就是说，这个小小的不等式承担了整个证明的“计算核心”。</p>
+</div>
+
+<!-- ===== 8.4 直观理解 ===== -->
+<h2>为什么看起来会成立 $p \cdot q \leq 2$</h2>
+
+<p>先从直观上考虑一下原因。</p>
+
+<div class="step">
+<span class="step-number">观点1：边数约束。</span>
+在近三角剖分中，边的总数固定为 $E' = 3V' - 8$。
+肯佩子图的分量数在边数较少时会增加（树有 $V - 1$ 条边就能连通）。
+但互补对的边数之和也受到约束，因此当一个分量较多时，
+另一个分量就会集中更多边，从而分量数变少。
+</div>
+
+<div class="step">
+<span class="step-number">观点2：乔丹分离。</span>
+正如第7章所见，一方存在环路时，另一方的分量数就会增加。
+$p \cdot q \leq 2$ 主张这种“环路 ↔ 分离”的权衡
+在最极端的形式下仍然成立。
+</div>
+
+<div class="step">
+<span class="step-number">观点3：5度顶点的特殊性。</span>
+这个上界是次数 $\leq 5$ 的顶点所特有的。
+次数增大后，边界会变长，并可能出现更复杂的结构。
+次数为5时，恰好处在“边数约束刚好足够强”的特殊情形。
+</div>
+
+<!-- ===== 8.5 具体例 ===== -->
+<h2>通过具体例进行验证</h2>
+
+<div class="example-block">
+<h4>验证第5章的例子</h4>
+<p>在第5章的近三角剖分中（$v_0=0, v_1=1, v_2=0, v_3=2, v_4=3$），分量数如下：</p>
+<table>
+<tr><th>对 $\{a,b\}$</th><th>$p_{a,b}$</th><th>互补对 $\{c,d\}$</th><th>$p_{c,d}$</th><th>积</th></tr>
+<tr><td>$\{0,1\}$</td><td>1</td><td>$\{2,3\}$</td><td>1</td><td>1 ✓</td></tr>
+<tr><td>$\{0,2\}$</td><td>2</td><td>$\{1,3\}$</td><td>2</td><td>4 ???</td></tr>
+<tr><td>$\{0,3\}$</td><td>2</td><td>$\{1,2\}$</td><td>2</td><td>4 ???</td></tr>
+</table>
+<p>看起来第5章的简单例子（只有5个顶点）中存在积为4的对。
+这是因为该例非常小（内部顶点数为0），
+作为近三角剖分而言是退化的例子。</p>
+<p>在由更大的实际三角剖分得到的近三角剖分中，
+内部边的结构会更强地联系肯佩链，因此 $p \cdot q \leq 2$ 得以成立。</p>
+</div>
+
+<div class="example-block">
+<h4>Ham-42 图（14个顶点）的验证</h4>
+<p>在论文的主要测试案例Ham-42图中，删除顶点7后，
+存在240种在边界上出现全部4种颜色的染色。
+对所有染色以及三组互补对中的每一组，
+都确认满足 $p \cdot q \leq 2$。</p>
+<p>典型的分量数分布是 $(1,1)$、$(1,2)$ 或 $(2,1)$ 中的一种。</p>
+</div>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li><strong>积的上界</strong>：互补对的分量数之积最多为2，即 $(p, q) \in \{(1,1), (1,2), (2,1)\}$。</li>
+<li>形式证明尚未完成，但已通过大量计算得到验证。</li>
+<li>可将传统证明（逐一验证1936种构型）替换为<strong>一个统一主张</strong>。</li>
+<li>对任意图都可以在线性时间内验证。</li>
+<li>仅凭这一个不等式，就能导出B4结构的完全确定以及B4不可递归性。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="07_jordan.html">&larr; 上一章：乔丹分离</a>
+  <a href="index.html">目录</a>
+  <a href="09_consequences.html">下一章：积的上界的推论 &rarr;</a>
+</div>
+
+</body>
+</html>

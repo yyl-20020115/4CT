@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第12章：B4非递归定理 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="11_conservation.html">&larr; 上一章</a>
+  <a href="index.html">目录</a>
+  <a href="13_kempe_game.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第12章</p>
+<h1>B4非递归定理</h1>
+
+<div class="learning-box">
+<h3>本章所学内容</h3>
+<ul>
+<li>定理7：从B4进行非连通交换不会再次得到B4</li>
+<li>$\beta$ 是连通颜色（来自BCT）</li>
+<li>$\beta$ 是部分连通（来自守恒定律）</li>
+<li>推论3：B4 → B4 转移不可能</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong>第6章（BCT）、第10章（B4结构）、第11章（守恒定律）
+</div>
+
+<!-- ===== 12.1 问题核心 ===== -->
+<h2>问题核心</h2>
+
+<p>从B4着色中进行一次“非连通 $\{d,\alpha\}$-交换”（交换包含 $b_1$ 的连通分量），得到新的着色 $\varphi'$。</p>
+
+<p>问题是：</p>
+
+<div class="warning">
+<strong>危险：</strong>交换后的着色 $\varphi'$ 会不会又是B4？
+→ 于是需要再次进行非连通交换 → 再次得到B4 → 无限循环！
+</div>
+
+<p>定理7表明，这种无限循环是不可能发生的。</p>
+
+<!-- ===== 12.2 定理7 ===== -->
+<h2>定理7：B4非递归定理</h2>
+
+<div class="thm-box">
+<strong>定理7（B4非递归定理）.</strong>
+设 $\varphi$ 为B4着色，$\varphi'$ 为一次非连通 $\{d,\alpha\}$-Kempe交换的结果。
+那么 $\varphi'$ 不是B4着色。更准确地说：
+<ol style="font-style:normal;">
+<li>$\beta$ 在 $\varphi'$ 中是连通颜色</li>
+<li>若 $\conn' = 1$（即 $\beta$ 是唯一的连通颜色），则 $\beta$ 是<strong>部分连通</strong>的（满足 $p'_{dc',\beta} \geq 2$）</li>
+</ol>
+</div>
+
+<h3>证明</h3>
+
+<p>证明分为四个步骤。下面逐步详细说明。</p>
+
+<div class="proof-block">
+<span class="proof-title">证明：</span>
+
+<div class="step">
+<span class="step-number">步骤1：确认B4的结构。</span>
+由定理6可知：
+$p_{d,\beta} = 2$，$L_{d,\beta} = 0$，以及 $L_{\alpha,\beta} = 0$。
+</div>
+
+<div class="step">
+<span class="step-number">步骤2：将守恒定律应用于 $\beta$。</span>
+将引理1（守恒定律）中的 $\xi$ 取为 $\beta$：
+$$L'_{d,\beta} + L'_{\alpha,\beta} = L_{d,\beta} + L_{\alpha,\beta} + (p'_{d,\beta} + p'_{\alpha,\beta}) - (p_{d,\beta} + p_{\alpha,\beta})$$
+代入 $L_{d,\beta} = L_{\alpha,\beta} = 0$：
+$$L'_{d,\beta} + L'_{\alpha,\beta} = (p'_{d,\beta} + p'_{\alpha,\beta}) - (2 + p_{\alpha,\beta})$$
+因为 $L' \geq 0$，所以：
+$$p'_{d,\beta} + p'_{\alpha,\beta} \geq 2 + p_{\alpha,\beta} \geq 3$$
+
+<p style="font-style:normal;">这是一个非常重要的不等式：<strong>交换后关于 $\beta$ 的连通分量数之和至少为3</strong>。</p>
+</div>
+
+<div class="step">
+<span class="step-number">步骤3：由BCT证明 $\beta$ 是连通颜色。</span>
+考虑交换后产生的新边界对 $(b'_1, b'_2)$。
+它们位于一个5-环上、互不相邻，并具有公共邻点 $m$。
+
+<p>此处 $m = v_4$（其颜色为 $\beta$）。由于 $\{d,\alpha\}$-交换不影响颜色为 $\beta$ 的顶点，因此
+$\varphi'(v_4) = \beta$。</p>
+
+<p>与BCT中的论证类似，路径 $b'_1$—$v_4$—$b'_2$ 包含于 $H'_{dc',\beta}$ 中（此处 $dc'$ 表示新的双色）。
+因此，$\beta$ 是连通颜色。</p>
+</div>
+
+<div class="step">
+<span class="step-number">步骤4：若 $\conn' = 1$，则 $\beta$ 是部分连通的。</span>
+假设 $\conn' = 1$。此时 $\beta$ 是唯一的连通颜色，而另外两个非 $dc'$ 颜色均为非连通颜色（满足 $p' \geq 2$）。
+
+<p>利用步骤2中的不等式
+$p'_{d,\beta} + p'_{\alpha,\beta} \geq 3$。
+将乘积上界应用于非连通颜色的互补对，可以迫使
+$p'_{d,\beta}$ 与 $p'_{\alpha,\beta}$ 中的一个等于1。
+而它们的和至少为3，因此另一个至少为2。</p>
+
+<p>由此可确认：对应连通颜色的数对中有一个 $p'=1$，且该数对不是 $H'_{dc',\beta}$ 的互补对，
+因此 $p'_{dc',\beta} \geq 2$。
+也就是说，$\beta$ 是<strong>部分连通</strong>颜色。</p>
+
+<p>若 $\varphi'$ 是B4着色，则连通颜色必须是全局连通的（满足 $p'=1$），但
+$p'_{dc',\beta} \geq 2$，所以这一点不成立。$\varphi'$ 因此不是B4着色。</p>
+
+<span class="proof-end">$\QED$</span>
+</div>
+
+<!-- ===== 12.3 各步骤说明 ===== -->
+<h2>证明流程图</h2>
+
+<div class="figure">
+<svg width="500" height="320" viewBox="0 0 500 320">
+  <!-- Box: B4 structure -->
+  <rect x="10" y="10" width="200" height="50" rx="8" fill="#fff5f5" stroke="#e53e3e" stroke-width="1.5"/>
+  <text x="110" y="30" text-anchor="middle" font-size="12" fill="#c53030" font-weight="bold">步骤1：B4结构</text>
+  <text x="110" y="48" text-anchor="middle" font-size="11" fill="#4a5568">$L_{d,\beta}=L_{\alpha,\beta}=0$</text>
+  <!-- Arrow -->
+  <line x1="110" y1="60" x2="110" y2="85" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Box: Conservation -->
+  <rect x="10" y="85" width="200" height="50" rx="8" fill="#faf5ff" stroke="#805ad5" stroke-width="1.5"/>
+  <text x="110" y="105" text-anchor="middle" font-size="12" fill="#553c9a" font-weight="bold">步骤2：守恒定律</text>
+  <text x="110" y="123" text-anchor="middle" font-size="11" fill="#4a5568">$p'_{d,\beta}+p'_{\alpha,\beta} \geq 3$</text>
+  <!-- Arrow down -->
+  <line x1="110" y1="135" x2="110" y2="160" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Box: BCT -->
+  <rect x="10" y="160" width="200" height="50" rx="8" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.5"/>
+  <text x="110" y="180" text-anchor="middle" font-size="12" fill="#2b6cb0" font-weight="bold">步骤3：BCT</text>
+  <text x="110" y="198" text-anchor="middle" font-size="11" fill="#4a5568">$\beta$ 是连通颜色</text>
+  <!-- Arrow down -->
+  <line x1="110" y1="210" x2="110" y2="235" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Box: Product Bound -->
+  <rect x="10" y="235" width="200" height="60" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="1.5"/>
+  <text x="110" y="255" text-anchor="middle" font-size="12" fill="#276749" font-weight="bold">步骤4：乘积上界</text>
+  <text x="110" y="273" text-anchor="middle" font-size="11" fill="#4a5568">$p'_{dc',\beta} \geq 2$</text>
+  <text x="110" y="288" text-anchor="middle" font-size="11" fill="#276749">→ 不是B4！</text>
+  <!-- Right side: conclusion -->
+  <rect x="270" y="120" width="210" height="100" rx="8" fill="#fffff0" stroke="#d69e2e" stroke-width="2"/>
+  <text x="375" y="145" text-anchor="middle" font-size="13" fill="#975a16" font-weight="bold">结论</text>
+  <text x="375" y="168" text-anchor="middle" font-size="11" fill="#4a5568">B4 → 非连通交换 → B4'</text>
+  <text x="375" y="186" text-anchor="middle" font-size="11" fill="#4a5568">若出现此情形，B4' 不是B4。</text>
+  <text x="375" y="204" text-anchor="middle" font-size="11" fill="#c53030">B4→B4转移不可能！</text>
+  <line x1="210" y1="265" x2="270" y2="180" stroke="#d69e2e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Arrow marker -->
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4a5568"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+
+<!-- ===== 12.4 推论3 ===== -->
+<h2>推论3</h2>
+
+<div class="thm-box corollary">
+<strong>推论3.</strong>
+从B4着色进行一次非连通 $\{d,\alpha\}$-交换后：
+<ul style="font-style:normal;">
+<li>由BCT可知 $\conn' \geq 1$</li>
+<li>若结果满足 $\conn' = 1$，则属于情形B（部分连通），且不是B4着色</li>
+</ul>
+特别地，B4 → B4 转移不可能。
+</div>
+
+<div class="explanation">
+<h4>为什么这一点重要</h4>
+<p>在Kempe链博弈（定理8，下一章）中，需要在B4情形下进行非连通交换。
+由推论3可知：</p>
+<ul>
+<li>若交换后满足 $\conn' \geq 2$，则 → 情形A（一次交换即可解决）</li>
+<li>若交换后满足 $\conn' = 1$，则 → 情形B（部分连通，需要进一步交换，但不会再次得到B4）</li>
+</ul>
+<p>无论怎样，<strong>B4都不会重复出现</strong>。
+这是对Kempe在1879年证明中误差的修正核心。</p>
+</div>
+
+<!-- ===== 12.5 历史意义 ===== -->
+<h2>历史意义</h2>
+
+<div class="example-block">
+<h4>Kempe的错误与本定理的关系</h4>
+<p>Kempe在1879年的“证明”中：</p>
+<ol>
+<li>试图在B4情形下<strong>同时</strong>执行 $\{d,\alpha\}$-交换和 $\{d,\beta\}$-交换</li>
+<li>却忽略了一次交换可能破坏另一个Kempe链的可能性</li>
+<li>1890年，Heawood指出了其中的反例</li>
+</ol>
+<p>本证明采用的方法是：</p>
+<ol>
+<li><strong>一次只进行一次交换</strong></li>
+<li>利用守恒定律、乘积上界和BCT来代数地控制交换后的状态</li>
+<li>由定理7证明B4递归（无限循环）是不可能的</li>
+<li>保证至多经过有限次交换（最多3次）必定得到解决</li>
+</ol>
+</div>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li><strong>定理7</strong>：从B4进行一次非连通交换后，结果不是B4。</li>
+<li>证明的关键有四个方面：B4结构（定理6）、守恒定律（引理1）、BCT（定理3）以及乘积上界。</li>
+<li>守恒定律给出 $p'_{d,\beta} + p'_{\alpha,\beta} \geq 3$，BCT保证 $\beta$ 的连通性，乘积上界迫使 $\beta$ 具有部分连通性。</li>
+<li><strong>推论3</strong>：B4→B4转移不可能。交换后要么属于情形A（$\conn' \geq 2$），要么属于情形B（部分连通）。</li>
+<li>将Kempe的“同时进行两次交换”替换为“逐次进行一次交换并施加代数控制”。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="11_conservation.html">&larr; 上一章：守恒定律</a>
+  <a href="index.html">目录</a>
+  <a href="13_kempe_game.html">下一章：Kempe链博弈 &rarr;</a>
+</div>
+
+</body>
+</html>

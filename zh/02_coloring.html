@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2章：图染色 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="01_graph_basics.html">&larr; 上一章</a>
+  <a href="index.html">目录</a>
+  <a href="03_kempe_chains.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第2章</p>
+<h1>图染色</h1>
+
+<div class="learning-box">
+<h3>本页所学内容</h3>
+<ul>
+<li>什么是正常染色</li>
+<li>色数的概念</li>
+<li>四色定理的准确表述</li>
+<li>该定理的历史及意义</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong> 第1章（图、邻接和平面图的概念）
+</div>
+
+<!-- ===== 2.1 正常染色 ===== -->
+<h2>正常染色</h2>
+
+<div class="thm-box definition">
+<strong>定义（正常染色）.</strong>
+图 $G = (V, E)$ 的<strong>正常 $k$-染色</strong>（proper $k$-coloring）是一个映射
+$\varphi: V \to \{0, 1, \ldots, k-1\}$，即为每个顶点分配 $k$ 种颜色中的一种，并满足：
+任意两个相邻顶点均具有不同颜色：
+$$\{u, v\} \in E \implies \varphi(u) \neq \varphi(v)$$
+</div>
+
+<div class="explanation">
+<h4>通俗解释</h4>
+<p>“正常染色”类似于地图的着色：相邻的国家涂成不同的颜色。
+用图论的语言来说，就是“为相邻顶点分配不同的颜色”。</p>
+<p>颜色用数字 $0,1,2,3$ 表示。若使用4种颜色，可以理解为：
+红色=0，蓝色=1，绿色=2，黄色=3。</p>
+</div>
+
+<div class="example-block">
+<h4>具体例子：$K_4$ 的4染色</h4>
+<div class="figure">
+<svg width="200" height="180" viewBox="0 0 200 180">
+  <line x1="100" y1="20" x2="30" y2="150" stroke="#4a5568" stroke-width="2"/>
+  <line x1="100" y1="20" x2="170" y2="150" stroke="#4a5568" stroke-width="2"/>
+  <line x1="30" y1="150" x2="170" y2="150" stroke="#4a5568" stroke-width="2"/>
+  <line x1="100" y1="95" x2="100" y2="20" stroke="#4a5568" stroke-width="2"/>
+  <line x1="100" y1="95" x2="30" y2="150" stroke="#4a5568" stroke-width="2"/>
+  <line x1="100" y1="95" x2="170" y2="150" stroke="#4a5568" stroke-width="2"/>
+  <!-- Vertices with 4 colors -->
+  <circle cx="100" cy="20" r="12" fill="#e53e3e"/>
+  <circle cx="30" cy="150" r="12" fill="#3182ce"/>
+  <circle cx="170" cy="150" r="12" fill="#38a169"/>
+  <circle cx="100" cy="95" r="12" fill="#d69e2e"/>
+  <!-- Labels -->
+  <text x="100" y="25" text-anchor="middle" font-size="12" fill="white" font-weight="bold">0</text>
+  <text x="30" y="155" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
+  <text x="170" y="155" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
+  <text x="100" y="100" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
+</svg>
+<div class="figure-caption">$K_4$ 的正常4染色。任意相邻顶点均使用不同的颜色。</div>
+</div>
+<p>在 $K_4$ 中，4个顶点两两相邻，因此至少需要4种颜色。
+使用3种颜色是不够的（$K_4$ 不存在正常3染色）。</p>
+</div>
+
+<!-- ===== 2.2 色数 ===== -->
+<h2>色数</h2>
+
+<div class="thm-box definition">
+<strong>定义（色数）.</strong>
+图 $G$ 的<strong>色数</strong> $\chi(G)$ 是使 $G$ 具有正常 $k$-染色的最小整数 $k$。
+</div>
+
+<div class="example-block">
+<h4>若干图的色数</h4>
+<table>
+<tr><th>图</th><th>色数</th><th>原因</th></tr>
+<tr><td>无边图</td><td>$1$</td><td>可将所有顶点染成相同颜色</td></tr>
+<tr><td>路径图 $P_n$（$n \geq 2$）</td><td>$2$</td><td>可以交替使用两种颜色</td></tr>
+<tr><td>偶圈 $C_{2k}$</td><td>$2$</td><td>可以交替使用两种颜色</td></tr>
+<tr><td>奇圈 $C_{2k+1}$</td><td>$3$</td><td>仅用两种颜色无法绕一圈</td></tr>
+<tr><td>完全图 $K_n$</td><td>$n$</td><td>所有顶点两两相邻，因此需要 $n$ 种颜色</td></tr>
+</table>
+</div>
+
+<!-- ===== 2.3 四色定理 ===== -->
+<h2>四色定理</h2>
+
+<div class="thm-box" style="border-left-color:#e53e3e; border-color:#fed7d7; background:#fff5f5;">
+<strong>四色定理.</strong>
+对于任意平面图 $G$，都有 $\chi(G) \leq 4$。
+也就是说，任意平面图都存在正常4染色。
+</div>
+
+<div class="explanation">
+<h4>日常语言表述</h4>
+<p>“任意地图都可以用4种颜色完成着色。”</p>
+<p>这里的“着色”指相邻国家使用不同的颜色。
+若将地图中的每个国家视为一个顶点，将相邻关系视为一条边，
+所得图就是一个平面图。</p>
+</div>
+
+<div class="example-block">
+<h4>具体例子：地图染色</h4>
+<p>考虑日本各都道府县的地图。如果希望相邻的都道府县使用不同的颜色，
+那么4种颜色就足以完成染色。这是四色定理的推论。</p>
+<p>另一方面，很容易构造出仅用3种颜色无法染色的地图：
+4个国家两两相邻（对应于 $K_4$），这样的地图不能用3种颜色完成染色。</p>
+</div>
+
+<!-- ===== 2.4 历史 ===== -->
+<h2>定理的历史</h2>
+
+<div class="step">
+<span class="step-number">1852年</span>
+弗朗西斯·格思里提出四色猜想。
+</div>
+
+<div class="step">
+<span class="step-number">1879年</span>
+阿尔弗雷德·肯佩发表了首个“证明”，并引入了“肯佩链”方法。
+然而，1890年海伍德指出了该证明中的错误（次数为5的情况下的B4情形）。
+肯佩链方法本身是正确的，并可用于证明五色定理。
+</div>
+
+<div class="step">
+<span class="step-number">1976年</span>
+阿佩尔和哈肯完成了借助计算机的证明。
+证明需要逐一检查1936个“可约构型”，计算量十分庞大。
+</div>
+
+<div class="step">
+<span class="step-number">1997年</span>
+罗伯逊、桑德斯、赛莫尔和托马斯发表了改进后的计算机证明。
+可约构型减少到了633个，但仍然需要借助计算机。
+</div>
+
+<div class="step">
+<span class="step-number">本证明</span>
+通过分析肯佩链的代数结构提出一种新方法。
+不再逐一验证数千种构型，而是将问题归结为一个单一的命题：
+<strong>乘积上界</strong>。
+</div>
+
+<!-- ===== 2.5 证明策略 ===== -->
+<h2>证明策略（预览）</h2>
+
+<p>本证明的基本策略如下：</p>
+
+<ol>
+<li><strong>反证法</strong>：假设存在一个不能用4种颜色染色的极小图 $G$（极小反例）</li>
+<li><strong>低度顶点</strong>：$G$ 是三角剖分图，并且存在度数 $\leq 5$ 的顶点 $v$</li>
+<li><strong>删除顶点</strong>：从 $G$ 中删除 $v$；根据极小性，剩余部分可以用4种颜色染色</li>
+<li><strong>扩展染色</strong>：利用肯佩交换调整 $G \setminus v$ 的染色，使其能够为 $v$ 分配一种颜色</li>
+<li><strong>得出矛盾</strong>：于是 $G$ 也能用4种颜色染色，因此极小反例不存在</li>
+</ol>
+
+<p>第4步是证明的核心，将在后续章节中详细解释。</p>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li>正常染色：相邻顶点具有不同颜色的染色方案。</li>
+<li>色数 $\chi(G)$：正常染色所需的最少颜色数。</li>
+<li>四色定理：任意平面图都满足 $\chi(G) \leq 4$。</li>
+<li>1879年的肯佩证明在B4情形中存在错误。本证明旨在修正该错误。</li>
+<li>证明策略：极小反例 → 删除顶点 → 利用肯佩交换扩展染色 → 得出矛盾。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="01_graph_basics.html">&larr; 上一章：图的基础</a>
+  <a href="index.html">目录</a>
+  <a href="03_kempe_chains.html">下一章：肯佩链 &rarr;</a>
+</div>
+
+</body>
+</html>

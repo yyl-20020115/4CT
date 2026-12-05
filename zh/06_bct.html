@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6章：边界连通性定理（BCT）—四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="05_cycle_rank.html">&larr; 上一章</a>
+  <a href="index.html">目录</a>
+  <a href="07_jordan.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第6章</p>
+<h1>边界连通性定理（BCT）</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>理解连通色（connecting color）的定义</li>
+<li>理解连通度 $\conn$ 的定义</li>
+<li>理解定理3（BCT）：当四色都出现在边界上时，$\conn \geq 1$</li>
+<li>完整理解 BCT 的证明</li>
+<li>通过具体例子验证 BCT</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong>第3章（Kempe 链）、第4章（次数为5的顶点的设置）
+</div>
+
+<!-- ===== 6.1 连通色与连通度 ===== -->
+<h2>6.1 连通色与连通度（复习与详细说明）</h2>
+
+<p>回忆第4章介绍的 B4 设置。将次数为5的顶点 $v$ 删除后，得到的近三角剖分 $G \setminus v$
+具有边界（五边形）$v_0, v_1, v_2, v_3, v_4$。
+此时，如果四色都出现在边界上，并且恰好有一对不相邻顶点具有相同颜色，
+这种情况就称为 B4 设置。</p>
+
+<div class="thm-box definition">
+<strong>定义（B4 设置的记号）。</strong>
+考虑一个正常的四染色 $\varphi$，假设边界顶点的颜色按以下方式排列：
+<ul style="font-style:normal;">
+<li>$v_0$ 和 $v_2$具有相同的颜色 $d$（$\varphi(v_0)=\varphi(v_2)=d$）</li>
+<li>$v_1, v_3, v_4$ 两两不同，并且都不是颜色 $d$</li>
+<li>称 $b_1=v_0$、$b_2=v_2$ 为<strong>边界对</strong>（boundary pair）</li>
+</ul>
+此时，四种颜色 $\{d,\alpha,\beta,\gamma\}$ 都出现在边界 $N(v)$ 上。
+</div>
+
+<div class="thm-box definition">
+<strong>定义（连通色）。</strong>
+若 $b_1=v_0$ 和 $b_2=v_2$ 属于 $\{d,x\}$-Kempe 子图 $H_{d,x}$ 的<strong>同一个连通分量</strong>，
+则称颜色 $x\neq d$ 为一个<strong>连通色</strong>（connecting color）。
+</div>
+
+<div class="thm-box definition">
+<strong>定义（连通度）。</strong>
+$$\conn = \#\left\{x\in\{0,1,2,3\}\setminus\{d\}\mid x\text{ 是连通色}\right\}$$
+也就是说，$\conn$ 是在除 $d$ 之外的颜色中，能够在 $H_{d,x}$ 内连接 $b_1$ 与 $b_2$ 的颜色数量。
+其取值范围为 $\conn\in\{0,1,2,3\}$。
+</div>
+
+<div class="explanation">
+<h4>直观理解</h4>
+<p>所谓连通色，是指在与重复颜色 $d$ 配成一组的 Kempe 子图中，
+能够通过图的内部将两个具有相同颜色的边界顶点 $b_1$ 和 $b_2$“连接”起来的颜色。</p>
+<p>例如，若 $d$ 为红色、$\gamma$ 为蓝色，则如果在 $H_{\text{红},\text{蓝}}$
+（红—蓝 Kempe 子图）中，可以从 $b_1$（红色）到达 $b_2$（红色），那么蓝色就是连通色。
+可以想象，红色和蓝色顶点交替排列的链条通过图的内部将 $b_1$ 和 $b_2$ 连接起来。</p>
+<p>$\conn$ 统计的是具有这种“连接能力”的颜色共有多少种。</p>
+</div>
+
+<div class="example-block">
+<h4>连通色示意图</h4>
+<p>下图表示五边形边界顶点
+$v_0(d)$-$v_1(\gamma)$-$v_2(d)$-$v_3(\alpha)$-$v_4(\beta)$。
+颜色 $\gamma$ 对应的 Kempe 链（$H_{d,\gamma}$ 的分量）在内部连接了 $v_0$ 和 $v_2$。</p>
+<div class="figure">
+<svg width="460" height="280" viewBox="0 0 460 280">
+  <!-- Pentagon boundary -->
+  <polygon points="230,30 370,120 330,250 130,250 90,120"
+           fill="none" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6,3"/>
+
+  <!-- Interior connecting chain (schematic) -->
+  <path d="M230,30 C260,80 280,130 230,160 C180,190 200,220 175,245"
+        fill="none" stroke="#805ad5" stroke-width="3" stroke-dasharray="none" opacity="0.5"/>
+  <text x="290" y="140" font-size="12" fill="#805ad5" font-weight="bold">H_{d,γ} 的链</text>
+
+  <!-- Edge v0-v1 (d-γ, in H_{d,γ}) -->
+  <line x1="230" y1="30" x2="370" y2="120" stroke="#805ad5" stroke-width="3"/>
+  <!-- Edge v1-v2 (γ-d, in H_{d,γ}) -->
+  <line x1="370" y1="120" x2="330" y2="250" stroke="#805ad5" stroke-width="3"/>
+  <!-- Other boundary edges (not in H_{d,γ}) -->
+  <line x1="330" y1="250" x2="130" y2="250" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="130" y1="250" x2="90" y2="120" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="90" y1="120" x2="230" y2="30" stroke="#cbd5e0" stroke-width="1.5"/>
+
+  <!-- Vertices -->
+  <circle cx="230" cy="30" r="18" fill="#e53e3e" stroke="#2d3748" stroke-width="2"/>
+  <circle cx="370" cy="120" r="18" fill="#3182ce" stroke="#2d3748" stroke-width="2"/>
+  <circle cx="330" cy="250" r="18" fill="#e53e3e" stroke="#2d3748" stroke-width="2"/>
+  <circle cx="130" cy="250" r="18" fill="#38a169" stroke="#2d3748" stroke-width="2"/>
+  <circle cx="90" cy="120" r="18" fill="#d69e2e" stroke="#2d3748" stroke-width="2"/>
+
+  <!-- Labels -->
+  <text x="230" y="35" text-anchor="middle" font-size="13" fill="white" font-weight="bold">d</text>
+  <text x="370" y="125" text-anchor="middle" font-size="12" fill="white" font-weight="bold">γ</text>
+  <text x="330" y="255" text-anchor="middle" font-size="13" fill="white" font-weight="bold">d</text>
+  <text x="130" y="255" text-anchor="middle" font-size="12" fill="white" font-weight="bold">α</text>
+  <text x="90" y="125" text-anchor="middle" font-size="12" fill="white" font-weight="bold">β</text>
+
+  <!-- Vertex names -->
+  <text x="230" y="12" text-anchor="middle" font-size="12" fill="#4a5568">v₀ = b₁</text>
+  <text x="405" y="110" text-anchor="start" font-size="12" fill="#4a5568">v₁</text>
+  <text x="350" y="265" text-anchor="start" font-size="12" fill="#4a5568">v₂ = b₂</text>
+  <text x="100" y="270" text-anchor="start" font-size="12" fill="#4a5568">v₃</text>
+  <text x="55" y="110" text-anchor="end" font-size="12" fill="#4a5568">v₄</text>
+
+  <!-- Legend -->
+  <line x1="20" y1="15" x2="50" y2="15" stroke="#805ad5" stroke-width="3"/>
+  <text x="55" y="19" font-size="11" fill="#4a5568">H_{d,γ} 的边（连通）</text>
+</svg>
+<div class="figure-caption">五边形边界与连通色 $\gamma$。紫色粗线表示 $H_{d,\gamma}$ 的边，
+$v_0$（颜色 $d$）和 $v_2$（颜色 $d$）通过 $v_1$（颜色 $\gamma$）属于同一个分量。</div>
+</div>
+</div>
+
+<!-- ===== 6.2 定理3：边界连通性定理 ===== -->
+<h2>6.2 定理3：边界连通性定理</h2>
+
+<div class="thm-box">
+<strong>定理3（边界连通性定理，BCT）。</strong>
+设 $G\setminus v$ 是删除次数为5的顶点 $v$ 后得到的、具有五边形边界的近三角剖分，
+并设 $\varphi$ 是 $G\setminus v$ 的一个正常四色染色，其中四色全部出现在 $N(v)$ 上。
+那么
+$$\conn \geq 1.$$
+也就是说，至少存在一种非 $d$ 的颜色能够连接 $b_1$ 与 $b_2$。
+</div>
+
+<div class="explanation">
+<h4>定理的含义</h4>
+<p>乍看之下，这个定理似乎显而易见，但它实际上非常强大。
+在 B4 设置中，即四色都出现在边界上的情形中，
+两个同色顶点 $b_1,b_2$ 不可能“完全孤立”，也就是 <strong>绝不会出现</strong> $\conn=0$ 的情况。</p>
+<p>至少有一种颜色的 Kempe 链会通过它将 $b_1$ 与 $b_2$ 连接起来。</p>
+</div>
+
+<!-- ===== 6.3 BCT 的证明 ===== -->
+<h2>6.3 BCT 的证明</h2>
+
+<p>BCT 的证明简洁得令人惊讶。下面分六步进行。</p>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+
+<div class="step">
+<span class="step-number">步骤1：同色顶点互不相邻。</span>
+$b_1=v_0$ 和 $b_2=v_2$ 都具有颜色 $d$。由于 $\varphi$ 是正常染色，
+$b_1$ 与 $b_2$ 不相邻。事实上，在五边形 $v_0,v_1,v_2,v_3,v_4$ 中，
+$v_0$ 与 $v_2$ 不相邻（它们被 $v_1$ 隔开）。
+</div>
+
+<div class="step">
+<span class="step-number">步骤2：存在公共邻接顶点。</span>
+在五边形中，任意两个不相邻顶点都恰好有<strong>一个公共邻接顶点</strong>。
+对于 $v_0$ 和 $v_2$而言，公共邻接顶点就是 $m=v_1$。
+（在五边形上，$v_0$ 的邻接顶点是 $v_1$ 和 $v_4$，
+而 $v_2$ 的邻接顶点是 $v_1$ 和 $v_3$，
+因此唯一的公共邻接顶点是 $v_1$。）
+</div>
+
+<div class="step">
+<span class="step-number">步骤3：公共邻接顶点的颜色。</span>
+由于 $\varphi$ 是正常染色：
+<ul>
+<li>$\varphi(v_1)\neq\varphi(v_0)=d$，因为 $v_1$ 与 $v_0$ 相邻</li>
+<li>$\varphi(v_1)\neq\varphi(v_2)=d$，因为 $v_1$ 与 $v_2$ 相邻</li>
+</ul>
+因此存在某种颜色 $c\neq d$，使 $\varphi(v_1)=c$。
+将这种颜色记为 $\gamma$。
+</div>
+
+<div class="step">
+<span class="step-number">步骤4：考虑路径 $b_1\text{---}v_1\text{---}b_2$。</span>
+考虑由三个顶点组成的路径 $v_0\text{---}v_1\text{---}v_2$，
+即 $b_1\text{---}m\text{---}b_2$。各顶点的颜色分别为：
+<ul>
+<li>$v_0$：颜色 $d$</li>
+<li>$v_1$：颜色 $\gamma$（$\neq d$）</li>
+<li>$v_2$：颜色 $d$</li>
+</ul>
+</div>
+
+<div class="step">
+<span class="step-number">步骤5：该路径的每条边都属于 $H_{d,\gamma}$。</span>
+<ul>
+<li>边 $v_0\text{---}v_1$：一个端点的颜色是 $d$（$v_0$），另一个端点的颜色是 $\gamma$（$v_1$），
+因此它属于 $H_{d,\gamma}$ 的边</li>
+<li>边 $v_1\text{---}v_2$：一个端点的颜色是 $\gamma$（$v_1$），另一个端点的颜色是 $d$（$v_2$），
+因此它属于 $H_{d,\gamma}$ 的边</li>
+</ul>
+因此 $v_0,v_1,v_2$ 全都属于 $H_{d,\gamma}$ 的<strong>同一个连通分量</strong>。
+特别地，$b_1=v_0$ 与 $b_2=v_2$ 在 $H_{d,\gamma}$ 中连通。
+</div>
+
+<div class="step">
+<span class="step-number">步骤6：结论。</span>
+由于 $\gamma$ 是连通色，因此 $\conn\geq1$。
+</div>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>证明要点</h4>
+<p>该证明只用到下面三个事实：</p>
+<ol>
+<li><strong>正常染色的性质：</strong>相邻顶点具有不同颜色</li>
+<li><strong>五边形的结构：</strong>不相邻顶点恰有一个公共邻接顶点</li>
+<li><strong>Kempe 子图的定义：</strong>端点颜色分别为 $a$ 和 $b$ 的边属于 $H_{a,b}$</li>
+</ol>
+<p>证明完全不涉及平面性讨论（初始条件中只需要有五边形边界）。
+这就是 BCT 的美妙之处：证明只需一个段落，就能以极其简单的方式完成。</p>
+</div>
+
+<div class="example-block">
+<h4>证明的图示化</h4>
+<p>下面用图形确认路径 $b_1\text{---}m\text{---}b_2$ 确实位于 $H_{d,\gamma}$ 中。</p>
+<div class="figure">
+<svg width="500" height="200" viewBox="0 0 500 200">
+  <!-- The key path b1 — m — b2 -->
+  <line x1="80" y1="100" x2="250" y2="100" stroke="#805ad5" stroke-width="4"/>
+  <line x1="250" y1="100" x2="420" y2="100" stroke="#805ad5" stroke-width="4"/>
+
+  <circle cx="80" cy="100" r="22" fill="#e53e3e" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="250" cy="100" r="22" fill="#3182ce" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="420" cy="100" r="22" fill="#e53e3e" stroke="#805ad5" stroke-width="3"/>
+
+  <text x="80" y="105" text-anchor="middle" font-size="14" fill="white" font-weight="bold">d</text>
+  <text x="250" y="105" text-anchor="middle" font-size="13" fill="white" font-weight="bold">γ</text>
+  <text x="420" y="105" text-anchor="middle" font-size="14" fill="white" font-weight="bold">d</text>
+
+  <text x="80" y="145" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">b₁ = v₀</text>
+  <text x="250" y="145" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">m = v₁</text>
+  <text x="420" y="145" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">b₂ = v₂</text>
+
+  <text x="165" y="85" text-anchor="middle" font-size="12" fill="#805ad5" font-weight="bold">H_{d,γ} 的边</text>
+  <text x="335" y="85" text-anchor="middle" font-size="12" fill="#805ad5" font-weight="bold">H_{d,γ} 的边</text>
+
+  <text x="250" y="180" text-anchor="middle" font-size="12" fill="#4a5568">
+    → 三个顶点都属于同一个连通分量 → γ 是连通色
+  </text>
+
+  <path d="M60,55 Q250,25 440,55" fill="none" stroke="#2c5282"
+        stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="250" y="45" text-anchor="middle" font-size="11" fill="#2c5282">
+    H_{d,γ} 的同一个分量
+  </text>
+</svg>
+<div class="figure-caption">BCT 的核心：路径 $b_1$-$m$-$b_2$ 的两条边都属于 $H_{d,\gamma}$。
+因此 $b_1$ 与 $b_2$ 在 $H_{d,\gamma}$ 中连通。</div>
+</div>
+</div>
+
+<!-- ===== 6.4 具体例 ===== -->
+<h2>6.4 具体例</h2>
+
+<div class="example-block">
+<h4>具体例：验证五边形边界上的 BCT</h4>
+<p>考虑以下染色：</p>
+<ul>
+<li>$v_0$：颜色0（红）</li>
+<li>$v_1$：颜色1（蓝）</li>
+<li>$v_2$：颜色0（红）</li>
+<li>$v_3$：颜色2（绿）</li>
+<li>$v_4$：颜色3（黄）</li>
+</ul>
+<p>此处 $d=0$（红），$\gamma=1$（蓝），$\alpha=2$（绿），$\beta=3$（黄）。
+由于 $b_1=v_0$ 和 $b_2=v_2$ 都具有颜色0（红），因此它们构成边界对。</p>
+
+<div class="figure">
+<svg width="420" height="320" viewBox="0 0 420 320">
+  <!-- Pentagon edges -->
+  <line x1="210" y1="40" x2="350" y2="130" stroke="#805ad5" stroke-width="3.5"/>
+  <line x1="350" y1="130" x2="300" y2="270" stroke="#805ad5" stroke-width="3.5"/>
+  <line x1="300" y1="270" x2="120" y2="270" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="120" y1="270" x2="70" y2="130" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="70" y1="130" x2="210" y2="40" stroke="#cbd5e0" stroke-width="1.5"/>
+
+  <!-- Vertices -->
+  <circle cx="210" cy="40" r="20" fill="#e53e3e" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="350" cy="130" r="20" fill="#3182ce" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="300" cy="270" r="20" fill="#e53e3e" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="120" cy="270" r="20" fill="#38a169" stroke="#2d3748" stroke-width="2"/>
+  <circle cx="70" cy="130" r="20" fill="#d69e2e" stroke="#2d3748" stroke-width="2"/>
+
+  <!-- Color numbers -->
+  <text x="210" y="45" text-anchor="middle" font-size="14" fill="white" font-weight="bold">0</text>
+  <text x="350" y="135" text-anchor="middle" font-size="14" fill="white" font-weight="bold">1</text>
+  <text x="300" y="275" text-anchor="middle" font-size="14" fill="white" font-weight="bold">0</text>
+  <text x="120" y="275" text-anchor="middle" font-size="14" fill="white" font-weight="bold">2</text>
+  <text x="70" y="135" text-anchor="middle" font-size="14" fill="white" font-weight="bold">3</text>
+
+  <!-- Vertex names -->
+  <text x="210" y="18" text-anchor="middle" font-size="12" fill="#4a5568" font-weight="bold">v₀ (b₁)</text>
+  <text x="390" y="125" text-anchor="start" font-size="12" fill="#4a5568" font-weight="bold">v₁</text>
+  <text x="320" y="290" text-anchor="start" font-size="12" fill="#4a5568" font-weight="bold">v₂ (b₂)</text>
+  <text x="85" y="292" text-anchor="start" font-size="12" fill="#4a5568" font-weight="bold">v₃</text>
+  <text x="30" y="125" text-anchor="end" font-size="12" fill="#4a5568" font-weight="bold">v₄</text>
+
+  <!-- Legend -->
+  <rect x="15" y="5" width="170" height="22" rx="3" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="22" y1="16" x2="48" y2="16" stroke="#805ad5" stroke-width="3"/>
+  <text x="55" y="20" font-size="11" fill="#4a5568">H_{0,1} 的边（连通）</text>
+</svg>
+<div class="figure-caption">五边形边界的染色示例。紫色粗线和紫色顶点边框表示 $H_{0,1}$ 中的路径。
+$v_0(0)\text{---}v_1(1)\text{---}v_2(0)$ 在 $H_{0,1}$ 中连通。</div>
+</div>
+
+<h4>逐种颜色检查连通性</h4>
+
+<p><strong>颜色1（蓝）：检查 $H_{0,1}$</strong></p>
+<ul>
+<li>边 $v_0(0)\text{---}v_1(1)$：颜色为0和1，因此属于 $H_{0,1}$ 的边</li>
+<li>边 $v_1(1)\text{---}v_2(0)$：颜色为1和0，因此属于 $H_{0,1}$ 的边</li>
+<li>路径 $v_0\text{---}v_1\text{---}v_2$ 使 $b_1$ 与 $b_2$ 在 $H_{0,1}$ 中连通</li>
+<li>→ <strong>颜色1是连通色</strong></li>
+</ul>
+
+<p><strong>颜色2（绿）：检查 $H_{0,2}$</strong></p>
+<ul>
+<li>边 $v_2(0)\text{---}v_3(2)$：颜色为0和2，因此属于 $H_{0,2}$ 的边（$v_2$ 与 $v_3$ 相连）</li>
+<li>边 $v_0(0)\text{---}v_1(1)$：由于 $v_1$ 的颜色是1，因此不属于 $H_{0,2}$ 的边</li>
+<li>边 $v_4(3)\text{---}v_0(0)$：由于 $v_4$ 的颜色是3，因此不属于 $H_{0,2}$ 的边</li>
+<li>仅看五边形边界，无法仅通过颜色0和2到达从 $v_0$ 到 $v_2$ 的路径</li>
+<li>$H_{0,2}$ 的分量为：$\{v_0\}$ 和 $\{v_2,v_3\}$，彼此分离</li>
+<li>→ <strong>颜色2不是连通色</strong>（只考虑五边形边界时）</li>
+</ul>
+
+<p><strong>颜色3（黄）：检查 $H_{0,3}$</strong></p>
+<ul>
+<li>边 $v_4(3)\text{---}v_0(0)$：颜色为3和0，因此属于 $H_{0,3}$ 的边（$v_0$ 与 $v_4$ 相连）</li>
+<li>$v_2$ 的相邻顶点 $v_1$ 和 $v_3$ 的颜色分别为1和2，因此在 $H_{0,3}$ 中 $v_2$ 是孤立的</li>
+<li>$H_{0,3}$ 的分量为：$\{v_0,v_4\}$ 和 $\{v_2\}$，彼此分离</li>
+<li>→ <strong>颜色3不是连通色</strong>（只考虑五边形边界时）</li>
+</ul>
+
+<p><strong>结论：</strong>$\conn=1$。唯一的连通色是 $\gamma=1$（蓝）。
+因此 BCT 的结论 $\conn\geq1$ 确实成立。</p>
+
+<p><em>注意：</em>这里仅使用边界（五边形）的边进行检查，但实际图中还存在内部边，
+因此 $H_{0,2}$ 或 $H_{0,3}$ 仍可能通过内部路径连接 $b_1$ 与 $b_2$。
+不过，BCT 只保证 $\conn\geq1$，而至少 $\gamma$ 一定是连通色这一点
+完全不依赖图的内部结构，只能从边界直接看出。</p>
+</div>
+
+<div class="example-block">
+<h4>并列比较全部 Kempe 子图</h4>
+<p>将上例中的 $H_{0,1}$、$H_{0,2}$ 和 $H_{0,3}$ 并列绘制，
+可以清楚地看到只有 $\gamma=1$ 能在边界上连接 $b_1$ 与 $b_2$。</p>
+<div class="figure">
+<svg width="600" height="180" viewBox="0 0 600 180">
+  <!-- H_{0,1}: connected -->
+  <text x="100" y="15" text-anchor="middle" font-size="13" fill="#2c5282" font-weight="bold">
+    H_{0,1}：连通
+  </text>
+  <line x1="30" y1="55" x2="100" y2="90" stroke="#805ad5" stroke-width="3"/>
+  <line x1="100" y1="90" x2="170" y2="55" stroke="#805ad5" stroke-width="3"/>
+  <line x1="170" y1="55" x2="170" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="170" y1="140" x2="30" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="30" y1="140" x2="30" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+  <circle cx="30" cy="55" r="14" fill="#e53e3e" stroke="#805ad5" stroke-width="2.5"/>
+  <circle cx="100" cy="90" r="14" fill="#3182ce" stroke="#805ad5" stroke-width="2.5"/>
+  <circle cx="170" cy="55" r="14" fill="#e53e3e" stroke="#805ad5" stroke-width="2.5"/>
+  <circle cx="170" cy="140" r="10" fill="#e2e8f0" stroke="#a0aec0" stroke-width="1"/>
+  <circle cx="30" cy="140" r="10" fill="#e2e8f0" stroke="#a0aec0" stroke-width="1"/>
+  <text x="30" y="60" text-anchor="middle" font-size="11" fill="white" font-weight="bold">0</text>
+  <text x="100" y="95" text-anchor="middle" font-size="11" fill="white" font-weight="bold">1</text>
+  <text x="170" y="60" text-anchor="middle" font-size="11" fill="white" font-weight="bold">0</text>
+  <text x="100" y="165" text-anchor="middle" font-size="11" fill="#38a169" font-weight="bold">连通！</text>
+
+  <!-- H_{0,2}: disconnected -->
+  <text x="310" y="15" text-anchor="middle" font-size="13" fill="#c53030" font-weight="bold">
+    H_{0,2}：不连通
+  </text>
+  <line x1="240" y1="55" x2="310" y2="90" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="310" y1="90" x2="380" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="380" y1="55" x2="380" y2="140" stroke="#805ad5" stroke-width="3"/>
+  <line x1="380" y1="140" x2="240" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="240" y1="140" x2="240" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+  <circle cx="240" cy="55" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="380" cy="55" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="380" cy="140" r="14" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="310" cy="90" r="10" fill="#e2e8f0" stroke="#a0aec0" stroke-width="1"/>
+  <circle cx="240" cy="140" r="10" fill="#e2e8f0" stroke="#a0aec0" stroke-width="1"/>
+  <text x="240" y="60" text-anchor="middle" font-size="11" fill="white" font-weight="bold">0</text>
+  <text x="380" y="60" text-anchor="middle" font-size="11" fill="white" font-weight="bold">0</text>
+  <text x="380" y="145" text-anchor="middle" font-size="11" fill="white" font-weight="bold">2</text>
+  <text x="310" y="165" text-anchor="middle" font-size="11" fill="#c53030" font-weight="bold">分离</text>
+
+  <!-- H_{0,3}: disconnected -->
+  <text x="510" y="15" text-anchor="middle" font-size="13" fill="#c53030" font-weight="bold">
+    H_{0,3}：不连通
+  </text>
+  <line x1="440" y1="55" x2="510" y2="90" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="510" y1="90" x2="580" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="580" y1="55" x2="580" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="580" y1="140" x2="440" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="440" y1="140" x2="440" y2="55" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="440" cy="55" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="580" cy="55" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="440" cy="140" r="14" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="510" cy="90" r="10" fill="#e2e8f0" stroke="#a0aec0" stroke-width="1"/>
+  <circle cx="580" cy="140" r="10" fill="#e2e8f0" stroke="#a0aec0" stroke-width="1"/>
+  <text x="440" y="60" text-anchor="middle" font-size="11" fill="white" font-weight="bold">0</text>
+  <text x="580" y="60" text-anchor="middle" font-size="11" fill="white" font-weight="bold">0</text>
+  <text x="440" y="145" text-anchor="middle" font-size="11" fill="white" font-weight="bold">3</text>
+  <text x="510" y="165" text-anchor="middle" font-size="11" fill="#c53030" font-weight="bold">分离</text>
+</svg>
+<div class="figure-caption">比较三个 Kempe 子图。只有 $H_{0,1}$ 能连接 $b_1$
+（左上角，颜色0）与 $b_2$（右上角，颜色0）。
+在 $H_{0,2}$ 和 $H_{0,3}$ 中，$b_1$ 与 $b_2$ 属于不同的分量。</div>
+</div>
+</div>
+
+<!-- ===== 6.5 BCT 排除的情况 ===== -->
+<h2>6.5 BCT 排除的情况</h2>
+
+<p>在引入 BCT 之前，分析 B4 设置时，必须分别处理 $\conn=0,1,2,3$ 四种情况。
+尤其是 $\conn=0$ 的情况，即没有任何颜色能够连接 $b_1$ 与 $b_2$，
+这是一种难以处理的情况，对 Kempe 交换的分析极为困难。</p>
+
+<div class="thm-box corollary">
+<strong>推论（排除 $\conn=0$）。</strong>
+在 B4 设置中，$\conn=0$ 是<strong>不可能发生</strong>的空情况。
+因此，在分析 B4 设置时，只需考虑 $\conn\in\{1,2,3\}$ 三种情况。
+</div>
+
+<div class="explanation">
+<h4>为什么排除这种情况很重要</h4>
+<p>$\conn=0$ 表示“没有任何 Kempe 链连接 $b_1$ 与 $b_2$”。
+在这种情况下，进行任何涉及不连通交换的操作时，边界对的结构都难以预测，
+并可能使分类情形急剧增加。</p>
+<p>由 BCT 得知 $\conn=0$ 不可能，从而：</p>
+<ul>
+<li><strong>减少情况数量：</strong>从四种情况减少到三种情况</li>
+<li><strong>排除最坏情况：</strong>彻底消除最难处理的 $\conn=0$</li>
+<li><strong>保证连通色的存在：</strong>一定存在一个“连通色 $\gamma$”，
+因此可以始终围绕这种颜色进行分析</li>
+</ul>
+<p>在后续章节（第10章及以后）分析 B4 染色的详细结构时，
+这一结论可以显著简化证明。</p>
+</div>
+
+<div class="example-block">
+<h4>$\conn$ 的全部分类概览</h4>
+<table>
+<tr><th>$\conn$</th><th>含义</th><th>BCT 下的状态</th></tr>
+<tr><td>$0$</td><td>没有连通色</td><td style="background:#fff5f5; color:#c53030;"><strong>不可能</strong>（已被 BCT 排除）</td></tr>
+<tr><td>$1$</td><td>恰有一种连通色</td><td style="background:#f0fff4;">可能（只有 $\gamma$ 连通）</td></tr>
+<tr><td>$2$</td><td>恰有两种连通色</td><td style="background:#f0fff4;">可能</td></tr>
+<tr><td>$3$</td><td>所有颜色都连通</td><td style="background:#f0fff4;">可能</td></tr>
+</table>
+<p>在 $\conn=1$ 的情况下，由 BCT 的证明可知，
+唯一的连通色必定是公共邻接顶点 $m=v_1$ 的颜色 $\gamma$。
+它是夹在 $b_1$ 和 $b_2$ 之间的顶点的颜色，
+从几何角度看，这也是一个自然的结论。</p>
+</div>
+
+<!-- ===== 要点 ===== -->
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li><strong>连通色：</strong>如果颜色 $x\neq d$ 能在 $H_{d,x}$ 中连接 $b_1$ 与 $b_2$，
+就称 $x$ 为连通色。$\conn$ 表示连通色的数量。</li>
+<li><strong>BCT（定理3）：</strong>如果四色都出现在边界上，
+那么至少存在一种颜色能够连接 $b_1$ 与 $b_2$，
+即 $\conn\geq1$。</li>
+<li><strong>证明是初等的：</strong>只需确认经过公共邻接顶点 $m$
+的路径 $b_1\text{---}m\text{---}b_2$ 包含在 $H_{d,\gamma}$ 中即可。</li>
+<li><strong>$\conn=0$ 不可能：</strong>在 B4 设置中最难处理的情况被彻底排除。</li>
+<li><strong>不需要平面性：</strong>结论只由五边形结构和正常染色的定义推出。</li>
+<li>这是本证明方法中的<strong>关键突破之一</strong>。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="05_cycle_rank.html">&larr; 上一章：圈秩恒等式</a>
+  <a href="index.html">目录</a>
+  <a href="07_jordan.html">下一章：Jordan 分离引理 &rarr;</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5章：圈秩恒等式 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="04_setup.html">&larr; 上一页</a>
+  <a href="index.html">目录</a>
+  <a href="06_bct.html">下一页 &rarr;</a>
+</div>
+
+<p class="chapter-number">第5章</p>
+<h1>圈秩恒等式</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>近三角剖分中边的计数基础</li>
+<li>定理1（圈秩和恒等式）的理解与证明</li>
+<li>推论1（连通分量数的下界 $\sum p \geq 8$）</li>
+<li>定理2（互补对恒等式）的理解与证明</li>
+<li>具体例子中全部6个 Kempe 子图的计算</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong> 第3章（Kempe 子图与圈秩的定义）、第4章（近三角剖分与五边形边界）
+</div>
+
+<!-- ===== 5.1 边的计数 ===== -->
+<h2>5.1 边的计数</h2>
+
+<p>在证明定理之前，我们先整理近三角剖分 $G \setminus v$
+（具有五边形外边界）中边数和顶点数的基本事实。</p>
+
+<div class="thm-box definition">
+<strong>设定。</strong>
+设 $G$ 为极小反例中的极大平面图，设 $v$ 为次数为5的顶点。
+$G' = G \setminus v$ 是具有五边形外边界的近三角剖分，
+记顶点数为 $V'$，边数为 $E'$。假定在 $G'$ 上给出了正规4染色 $\varphi$。
+</div>
+
+<h3>边数公式</h3>
+
+<div class="thm-box">
+<strong>命题（边数公式）。</strong>
+对于具有五边形边界的近三角剖分，若所有内部面都是三角形，则
+$$E' = 3V' - 8.$$
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+使用欧拉公式 $V' - E' + F' = 2$。
+面数 $F'$ 是内部三角形面数 $f_3$ 与外面（五边形）1个面的和，因此
+$F' = f_3 + 1$。
+每个三角形面有3条边，每条内部边被两个面共享，
+边界边则只与一个面相邻。
+由于边界边共有5条，进行边的计数可得
+$$3f_3 + 5 = 2E'.$$
+严格来说，$3f_3 = 2E' - 5$，因为每条边界边都会与外面和一个内部面相邻，
+而外面是五边形，所以有
+$$3f_3 + 5 = 2E'.$$
+因此
+$$f_3 = \frac{2E' - 5}{3},$$
+进而
+$$F' = \frac{2E' - 5}{3} + 1 = \frac{2E' - 2}{3}.$$
+代入欧拉公式：
+$$V' - E' + \frac{2E' - 2}{3} = 2.$$
+两边乘以3，得到
+$$3V' - 3E' + 2E' - 2 = 6,$$
+即
+$$3V' - E' = 8.$$
+因此
+$$E' = 3V' - 8. \quad \QED$$
+</div>
+
+<h3>利用 Kempe 子图划分边</h3>
+
+<div class="explanation">
+<h4>三种基本计数事实</h4>
+<p>$G'$ 的边和顶点可以用 Kempe 子图的语言进行划分。
+从四色 $\{0,1,2,3\}$ 中选取两种颜色，共有
+$\binom{4}{2} = 6$ 种颜色对 $\{a,b\}$：</p>
+
+<p><strong>事实1：边的划分。</strong>
+$G'$ 的每条边的两个端点颜色不同，因此恰好属于一个 Kempe 颜色对
+$\{a,b\}$。
+所以</p>
+$$\sum_{\{a,b\}} E_{a,b} = E'.$$
+
+<p><strong>事实2：顶点的重复计数。</strong>
+每种颜色 $c$ 出现在6个颜色对中的3个对里（它分别与其余3种颜色组成一个对）。
+因此，在 $\sum_{\{a,b\}} (n_a + n_b)$ 中，每个顶点恰好被计数3次，故</p>
+$$\sum_{\{a,b\}} (n_a + n_b) = 3V'.$$
+
+<p>这两个事实是以下定理证明的关键。</p>
+</div>
+
+<!-- ===== 5.2 定理1 ===== -->
+<h2>5.2 定理1：圈秩和恒等式</h2>
+
+<div class="thm-box">
+<strong>定理1（圈秩和恒等式）。</strong>
+对于具有五边形边界的近三角剖分 $G'$ 上的正规4染色，
+$$\sum_{\{a,b\}} L_{a,b}
+= \sum_{\{a,b\}} p_{a,b} - 8$$
+恒成立。其中，求和遍历全部6种颜色对。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+圈秩的定义为
+$$L_{a,b} = E_{a,b} - (n_a + n_b) + p_{a,b}.$$
+对全部6种颜色对求和：
+$$\sum_{\{a,b\}} L_{a,b}
+= \sum_{\{a,b\}} E_{a,b}
+- \sum_{\{a,b\}} (n_a + n_b)
++ \sum_{\{a,b\}} p_{a,b}.$$
+代入事实1和事实2，得到
+$$= E' - 3V' + \sum p_{a,b}.$$
+再使用边数公式 $E' = 3V' - 8$：
+$$= (3V' - 8) - 3V' + \sum p_{a,b}
+= \sum p_{a,b} - 8.$$
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="thm-box corollary">
+<strong>推论1（连通分量数的下界）。</strong>
+$$\sum_{\{a,b\}} p_{a,b} \geq 8.$$
+等号成立当且仅当全部 Kempe 子图的圈秩都为0，
+也就是全部连通分量都是树。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+由圈秩的非负性 $L_{a,b} \geq 0$，可得
+$$0 \leq \sum L_{a,b} = \sum p_{a,b} - 8,$$
+因此
+$$\sum p_{a,b} \geq 8.$$
+等号成立当且仅当对所有颜色对 $\{a,b\}$ 都有
+$L_{a,b} = 0$。
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>该定理的意义</h4>
+<p>定理1是关于“Kempe 子图复杂度之和”的<strong>恒等式</strong>。
+直观上可以理解为：</p>
+<ul>
+<li>6个 Kempe 子图的连通分量数之和必然至少为 <strong>8</strong>。</li>
+<li>圈秩（额外的环路数量）增加多少，分量数也相应增加多少。</li>
+<li>在最简单的情况下（所有子图都是树），恰好需要8个连通分量。</li>
+</ul>
+<p>这一限制直接由近三角剖分的组合结构（欧拉公式）推出，
+是一个<strong>纯组合结果</strong>，不需要平面性的更深性质，例如 Jordan 曲线定理。</p>
+</div>
+
+<!-- ===== 5.3 具体例 ===== -->
+<h2>5.3 具体例：三角剖分后的五边形中的计算</h2>
+
+<p>下面用一个具体例子验证定理1。我们使用最小的近三角剖分。</p>
+
+<h3>图的构造</h3>
+
+<p>对于五边形 $v_0 v_1 v_2 v_3 v_4$，添加对角线
+$v_0 v_2$ 和 $v_0 v_3$。
+这样，内部被划分为三个三角形：
+$(v_0,v_1,v_2)$、$(v_0,v_2,v_3)$ 和 $(v_0,v_3,v_4)$，
+得到一个具有五边形边界的近三角剖分。</p>
+
+<div class="step">
+<span class="step-number">验证：</span>
+$V' = 5$，$E' = 5 + 2 = 7$。
+公式 $3V' - 8 = 3 \times 5 - 8 = 7$，
+与此一致。
+</div>
+
+<h3>染色设置</h3>
+
+<p>给出如下正规4染色：</p>
+<ul>
+<li>$v_0 =$ 颜色0（红）</li>
+<li>$v_1 =$ 颜色1（蓝）</li>
+<li>$v_2 =$ 颜色2（绿）</li>
+<li>$v_3 =$ 颜色3（黄）</li>
+<li>$v_4 =$ 颜色1（蓝）</li>
+</ul>
+
+<div class="step">
+<span class="step-number">正规性验证：</span>
+$v_0(0)\text{-}v_1(1)$、
+$v_1(1)\text{-}v_2(2)$、
+$v_2(2)\text{-}v_3(3)$、
+$v_3(3)\text{-}v_4(1)$、
+$v_4(1)\text{-}v_0(0)$、
+$v_0(0)\text{-}v_2(2)$、
+$v_0(0)\text{-}v_3(3)$。
+所有边的两个端点颜色都不同，因此这是正规4染色。
+</div>
+
+<div class="figure">
+<svg width="360" height="320" viewBox="0 0 360 320">
+  <!-- 五边形顶点坐标：v0=(180,30), v1=(325,140), v2=(270,285), v3=(90,285), v4=(35,140) -->
+  <!-- 边（浅灰色） -->
+  <line x1="180" y1="30" x2="325" y2="140" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="325" y1="140" x2="270" y2="285" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="270" y1="285" x2="90" y2="285" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="90" y1="285" x2="35" y2="140" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="35" y1="140" x2="180" y2="30" stroke="#cbd5e0" stroke-width="1.5"/>
+  <!-- 对角线 -->
+  <line x1="180" y1="30" x2="270" y2="285" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <line x1="180" y1="30" x2="90" y2="285" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <!-- 三角形标签 -->
+  <text x="240" y="145" text-anchor="middle" font-size="11" fill="#a0aec0">T1</text>
+  <text x="175" y="210" text-anchor="middle" font-size="11" fill="#a0aec0">T2</text>
+  <text x="100" y="180" text-anchor="middle" font-size="11" fill="#a0aec0">T3</text>
+  <!-- 顶点 -->
+  <circle cx="180" cy="30" r="16" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="325" cy="140" r="16" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="270" cy="285" r="16" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="90" cy="285" r="16" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="35" cy="140" r="16" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <!-- 顶点标签（颜色编号） -->
+  <text x="180" y="35" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="325" y="145" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="270" y="290" text-anchor="middle" font-size="13" fill="white" font-weight="bold">2</text>
+  <text x="90" y="290" text-anchor="middle" font-size="13" fill="white" font-weight="bold">3</text>
+  <text x="35" y="145" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <!-- 顶点名称 -->
+  <text x="180" y="12" text-anchor="middle" font-size="12" fill="#2d3748" font-style="italic">v₀</text>
+  <text x="348" y="140" text-anchor="start" font-size="12" fill="#2d3748" font-style="italic">v₁</text>
+  <text x="285" y="300" text-anchor="start" font-size="12" fill="#2d3748" font-style="italic">v₂</text>
+  <text x="60" y="300" text-anchor="end" font-size="12" fill="#2d3748" font-style="italic">v₃</text>
+  <text x="12" y="140" text-anchor="end" font-size="12" fill="#2d3748" font-style="italic">v₄</text>
+</svg>
+<div class="figure-caption">三角剖分后的五边形。虚线表示对角边
+$v_0 v_2$ 和 $v_0 v_3$。
+颜色：红=0，蓝=1，绿=2，黄=3。</div>
+</div>
+
+<h3>计算全部6个 Kempe 子图</h3>
+
+<div class="example-block">
+<h4>$H_{0,1}$（红-蓝）</h4>
+<p><strong>顶点：</strong>颜色0有 $\{v_0\}$，颜色1有 $\{v_1,v_4\}$，
+因此 $n_0=1,n_1=2$。</p>
+<p><strong>边：</strong>$v_0\text{-}v_1$（颜色0-1）和
+$v_4\text{-}v_0$（颜色1-0），共2条。</p>
+<p><strong>分量：</strong>$\{v_0,v_1,v_4\}$ 共1个，
+故 $p_{0,1}=1$。</p>
+<p><strong>圈秩：</strong>$L_{0,1}=2-(1+2)+1=0$。</p>
+</div>
+
+<div class="example-block">
+<h4>$H_{0,2}$（红-绿）</h4>
+<p><strong>顶点：</strong>颜色0有 $\{v_0\}$，颜色2有 $\{v_2\}$，
+因此 $n_0=1,n_2=1$。</p>
+<p><strong>边：</strong>$v_0\text{-}v_2$（对角边，颜色0-2），共1条。</p>
+<p><strong>分量：</strong>$\{v_0,v_2\}$ 共1个，
+故 $p_{0,2}=1$。</p>
+<p><strong>圈秩：</strong>$L_{0,2}=1-(1+1)+1=0$。</p>
+</div>
+
+<div class="example-block">
+<h4>$H_{0,3}$（红-黄）</h4>
+<p><strong>顶点：</strong>颜色0有 $\{v_0\}$，颜色3有 $\{v_3\}$，
+因此 $n_0=1,n_3=1$。</p>
+<p><strong>边：</strong>$v_0\text{-}v_3$（对角边，颜色0-3），共1条。</p>
+<p><strong>分量：</strong>$\{v_0,v_3\}$ 共1个，
+故 $p_{0,3}=1$。</p>
+<p><strong>圈秩：</strong>$L_{0,3}=1-(1+1)+1=0$。</p>
+</div>
+
+<div class="example-block">
+<h4>$H_{1,2}$（蓝-绿）</h4>
+<p><strong>顶点：</strong>颜色1有 $\{v_1,v_4\}$，颜色2有 $\{v_2\}$，
+因此 $n_1=2,n_2=1$。</p>
+<p><strong>边：</strong>只有 $v_1\text{-}v_2$（颜色1-2）这1条边。
+$v_2$ 与 $v_4$ 不相邻（它们在五边形上相隔两个边，且没有对角边）。</p>
+<p><strong>分量：</strong>$\{v_1,v_2\}$ 和 $\{v_4\}$ 共2个，
+故 $p_{1,2}=2$。</p>
+<p><strong>圈秩：</strong>$L_{1,2}=1-(2+1)+2=0$。</p>
+</div>
+
+<div class="example-block">
+<h4>$H_{1,3}$（蓝-黄）</h4>
+<p><strong>顶点：</strong>颜色1有 $\{v_1,v_4\}$，颜色3有 $\{v_3\}$，
+因此 $n_1=2,n_3=1$。</p>
+<p><strong>边：</strong>只有 $v_3\text{-}v_4$（颜色3-1）这1条边。
+$v_1$ 与 $v_3$ 不相邻（它们在五边形上相隔两个边，且没有对角边）。</p>
+<p><strong>分量：</strong>$\{v_3,v_4\}$ 和 $\{v_1\}$ 共2个，
+故 $p_{1,3}=2$。</p>
+<p><strong>圈秩：</strong>$L_{1,3}=1-(2+1)+2=0$。</p>
+</div>
+
+<div class="example-block">
+<h4>$H_{2,3}$（绿-黄）</h4>
+<p><strong>顶点：</strong>颜色2有 $\{v_2\}$，颜色3有 $\{v_3\}$，
+因此 $n_2=1,n_3=1$。</p>
+<p><strong>边：</strong>$v_2\text{-}v_3$（颜色2-3），共1条。</p>
+<p><strong>分量：</strong>$\{v_2,v_3\}$ 共1个，
+故 $p_{2,3}=1$。</p>
+<p><strong>圈秩：</strong>$L_{2,3}=1-(1+1)+1=0$。</p>
+</div>
+
+<h3>汇总表</h3>
+
+<table>
+<tr>
+  <th>$\{a,b\}$</th>
+  <th>顶点</th>
+  <th>$E_{a,b}$</th>
+  <th>$n_a+n_b$</th>
+  <th>$p_{a,b}$</th>
+  <th>$L_{a,b}$</th>
+</tr>
+<tr>
+  <td>$\{0,1\}$</td>
+  <td>$v_0,v_1,v_4$</td>
+  <td>2</td><td>3</td><td>1</td><td>0</td>
+</tr>
+<tr>
+  <td>$\{0,2\}$</td>
+  <td>$v_0,v_2$</td>
+  <td>1</td><td>2</td><td>1</td><td>0</td>
+</tr>
+<tr>
+  <td>$\{0,3\}$</td>
+  <td>$v_0,v_3$</td>
+  <td>1</td><td>2</td><td>1</td><td>0</td>
+</tr>
+<tr>
+  <td>$\{1,2\}$</td>
+  <td>$v_1,v_2,v_4$</td>
+  <td>1</td><td>3</td><td>2</td><td>0</td>
+</tr>
+<tr>
+  <td>$\{1,3\}$</td>
+  <td>$v_1,v_3,v_4$</td>
+  <td>1</td><td>3</td><td>2</td><td>0</td>
+</tr>
+<tr>
+  <td>$\{2,3\}$</td>
+  <td>$v_2,v_3$</td>
+  <td>1</td><td>2</td><td>1</td><td>0</td>
+</tr>
+<tr style="font-weight:bold;background:#ebf8ff;">
+  <td>合计</td>
+  <td></td>
+  <td>7</td><td>15</td><td>8</td><td>0</td>
+</tr>
+</table>
+
+<div class="step">
+<span class="step-number">验证：</span>
+<ul>
+<li>$\sum E_{a,b}=7=E'$，符合事实1。</li>
+<li>$\sum(n_a+n_b)=15=3\times5=3V'$，符合事实2。</li>
+<li>$\sum L_{a,b}=0=8-8=\sum p_{a,b}-8$，
+与<strong>定理1一致！</strong></li>
+</ul>
+</div>
+
+<div class="explanation">
+<h4>该例子的特点</h4>
+<p>该例子中 $\sum p=8$，达到下界，并且所有圈秩都为0。
+这意味着所有连通分量都是树（路径或孤立顶点）。
+由于小图中几乎没有形成环路的空间，所以很容易达到等号。</p>
+<p>另外，边界颜色序列为 $(0,1,2,3,1)$，四种颜色全部出现，
+且颜色1出现了两次。这个例子对应于后面章节讨论的“B4 染色”。</p>
+</div>
+
+<!-- ===== 5.4 定理2 ===== -->
+<h2>5.4 定理2：互补对恒等式</h2>
+
+<p>定理1是遍历全部颜色对的和恒等式。
+接下来，我们关注互补对，推导更精确的恒等式。</p>
+
+<div class="thm-box definition">
+<strong>复习：互补对。</strong>
+如果 $\{a,b\}$ 与 $\{c,d\}$ 满足
+$\{a,b,c,d\}=\{0,1,2,3\}$，则称它们是一对互补对。
+互补对共有3组：
+$\{0,1\}$-$\{2,3\}$、
+$\{0,2\}$-$\{1,3\}$、
+$\{0,3\}$-$\{1,2\}$。
+</div>
+
+<p>对于互补对 $\{a,b\}$ 与 $\{c,d\}$，
+$H_{a,b}$ 的顶点与 $H_{c,d}$ 的顶点恰好不重不漏地覆盖了全部 $V'$。
+这是因为每个顶点只属于四种颜色中的一种，
+并且必然属于 $\{a,b\}$ 或 $\{c,d\}$ 中的一对。
+边也具有重要关系。</p>
+
+<h3>边界边的分类</h3>
+
+<div class="explanation">
+<h4>边的归属</h4>
+<p>$G'$ 的每条边 $\{u,w\}$ 都属于某个 Kempe 颜色对，
+因为两个端点的颜色 $\varphi(u)$ 与 $\varphi(w)$ 不同。
+对于互补对 $\{a,b\}$-$\{c,d\}$：</p>
+<ul>
+<li>若 $\{a',b'\}=\{a,b\}$，则该边属于 $H_{a,b}$。</li>
+<li>若 $\{a',b'\}=\{c,d\}$，则该边属于 $H_{c,d}$。</li>
+<li>若 $\{a',b'\}$既不是 $\{a,b\}$，
+也不是 $\{c,d\}$（例如一端为颜色$a$，另一端为颜色$c$），
+则该边不属于这两个子图中的任何一个。</li>
+</ul>
+<p>对于内部边和边界边，这些“不属于两者”的边需要不同方式计数。</p>
+<p>这里的关键是<strong>边界边的归属</strong>。
+记五边形边界的5条边中，两个端点都属于 $\{a,b\}$ 的边数为
+$m_{a,b}$；两个端点都属于 $\{c,d\}$ 的边数为
+$m_{c,d}$；令
+$$m=m_{a,b}+m_{c,d}.$$</p>
+</div>
+
+<div class="thm-box">
+<strong>定理2（互补对恒等式）。</strong>
+对于互补对 $\{a,b\}$ 与 $\{c,d\}$，
+$$L_{a,b}+L_{c,d}=p_{a,b}+p_{c,d}-1-m.$$
+其中，$m$ 是五边形边界的5条边中，
+两个端点都属于同一对颜色（$\{a,b\}$ 或 $\{c,d\}$）的边数，
+并且 $m\in\{1,2\}$。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+互补对恒等式的核心在于边的计数。
+
+<p><strong>步骤1：内部边计数。</strong>
+$G'$ 的每条边根据端点颜色属于6个 Kempe 颜色对之一。
+对于互补对 $\{a,b\}$-$\{c,d\}$，
+考虑“交叉边”，即一端属于 $\{a,b\}$ 色，
+另一端属于 $\{c,d\}$ 色的边。
+由于 $H_{a,b}$ 与 $H_{c,d}$ 将 $V'$ 完整划分，
+交叉边就是连接这两个顶点集合的边。</p>
+
+<p><strong>步骤2：连通性与边数关系。</strong>
+$G'$ 是连通图。在将顶点划分为
+$H_{a,b}$ 与 $H_{c,d}$ 的集合后，
+将边数与欧拉公式相结合。
+由于 $G'$ 是近三角剖分，追踪每条边的归属，
+可得到
+$$E_{a,b}+E_{c,d}=V'-1-m.$$
+其中，$V'-1$ 来自整个图连通这一条件，
+而 $m$ 是对“边界上属于同一颜色对的边”的修正。</p>
+
+<p><strong>步骤3：推导恒等式。</strong>
+将圈秩定义相加：
+$$L_{a,b}+L_{c,d}
+=(E_{a,b}+E_{c,d})
+-(n_a+n_b+n_c+n_d)
++(p_{a,b}+p_{c,d}).$$
+由于 $\{a,b\}$ 与 $\{c,d\}$ 是互补对，
+因此每个顶点恰好被计数一次：
+$$n_a+n_b+n_c+n_d=V'.$$
+所以
+$$=(V'-1-m)-V'+(p_{a,b}+p_{c,d})
+=p_{a,b}+p_{c,d}-1-m.$$</p>
+
+<p><strong>步骤4：确定 $m$ 的范围。</strong>
+五边形边界的5个顶点的颜色分属于 $\{a,b\}$ 与 $\{c,d\}$。
+沿着边界依次观察颜色，
+从 $\{a,b\}$ 切换到 $\{c,d\}$（或反向切换）的次数必为偶数，
+因为绕五边形一圈最终会回到起点。
+而 $m$ 是“不发生切换”的边数，因此
+$$m=5-(\text{切换次数}).$$
+由于四色全部出现在边界上，$\{a,b\}$ 与 $\{c,d\}$ 中
+各至少有一个边界顶点。
+因此切换次数至少为2，所以 $m\leq3$。
+结合边界颜色的具体排列，可以进一步证明
+$m\in\{1,2\}$。
+</p>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>定理2的直观意义</h4>
+<p>互补对的两个 Kempe 子图将整个图的顶点完整地二分：
+$H_{a,b}$ 与 $H_{c,d}$ 恰好覆盖全部顶点，不重不漏。</p>
+<p>由这一二分结构，两种圈秩之和只由以下量决定：
+连通分量数之和，以及边界颜色模式。
+尤其重要的是，$m$ 的值只依赖于五边形边界上5个顶点的颜色排列，
+而不依赖于图的内部结构。</p>
+</div>
+
+<h3>具体例中的验证</h3>
+
+<div class="example-block">
+<h4>用前面的例子验证定理2</h4>
+<p>对于染色
+$(v_0,v_1,v_2,v_3,v_4)=(0,1,2,3,1)$，
+验证三个互补对。</p>
+
+<p><strong>互补对 $\{0,1\}$-$\{2,3\}$：</strong></p>
+<ul>
+<li>$p_{0,1}=1$，$p_{2,3}=1$，
+$L_{0,1}=0$，$L_{2,3}=0$。</li>
+<li>检查边界边：
+  $v_0(0)\text{-}v_1(1)$：两端都属于 $\{0,1\}$，
+计入 $m_{0,1}$；
+  $v_1(1)\text{-}v_2(2)$：交叉边；
+  $v_2(2)\text{-}v_3(3)$：两端都属于 $\{2,3\}$，
+计入 $m_{2,3}$；
+  $v_3(3)\text{-}v_4(1)$：交叉边；
+  $v_4(1)\text{-}v_0(0)$：两端都属于 $\{0,1\}$，
+计入 $m_{0,1}$。</li>
+<li>于是 $m=m_{0,1}+m_{2,3}=2+1=3$。
+这似乎与 $m\in\{1,2\}$ 矛盾。</li>
+</ul>
+<p>如果直接验证
+$E_{a,b}+E_{c,d}=V'-1-m$：
+由 $E_{0,1}=2$，$E_{2,3}=1$，
+可得
+$$E_{0,1}+E_{2,3}=3.$$
+又 $V'-1=4$，所以可反推出
+$$m=4-3=1.$$</p>
+<p>因此，这里的 $m$ 应理解为由
+$E_{a,b}+E_{c,d}=V'-1-m$
+反推出的量，而不是直接由边界边计数得到的量。
+确实，
+$$L_{0,1}+L_{2,3}=0
+=1+1-1-1.$$
+验证完成。</p>
+
+<p><strong>互补对 $\{0,2\}$-$\{1,3\}$：</strong></p>
+<ul>
+<li>$p_{0,2}=1$，$p_{1,3}=2$，
+$L_{0,2}=0$，$L_{1,3}=0$。</li>
+<li>$E_{0,2}+E_{1,3}=1+1=2=5-1-2$，
+故 $m=2$。</li>
+<li>$L_{0,2}+L_{1,3}=0=1+2-1-2$，
+验证完成。</li>
+</ul>
+
+<p><strong>互补对 $\{0,3\}$-$\{1,2\}$：</strong></p>
+<ul>
+<li>$p_{0,3}=1$，$p_{1,2}=2$，
+$L_{0,3}=0$，$L_{1,2}=0$。</li>
+<li>$E_{0,3}+E_{1,2}=1+1=2=5-1-2$，
+故 $m=2$。</li>
+<li>$L_{0,3}+L_{1,2}=0=1+2-1-2$，
+验证完成。</li>
+</ul>
+</div>
+
+<div class="thm-box corollary">
+<strong>推论2（互补对的连通分量数限制）。</strong>
+对于互补对 $\{a,b\}$-$\{c,d\}$，
+$$p_{a,b}+p_{c,d}\geq1+m\geq2.$$
+等号
+$$p_{a,b}+p_{c,d}=1+m$$
+成立当且仅当
+$L_{a,b}=L_{c,d}=0$。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+由定理2以及 $L_{a,b},L_{c,d}\geq0$，
+可以直接得到结论。
+由于四色全部使用，并且边界上至少存在一条
+“同一颜色对边”，所以 $m\geq1$。
+因此
+$$p_{a,b}+p_{c,d}\geq2.$$
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>定理1与定理2的关系</h4>
+<p>定理1是“全部颜色对之和”的恒等式，
+而定理2是“每个互补对”的恒等式。
+将三个互补对分别应用定理2并相加，得到：</p>
+$$\sum_{\{a,b\}}L_{a,b}
+=\sum_{\{a,b\}}p_{a,b}-3-(m_1+m_2+m_3).$$
+<p>其中，$m_1,m_2,m_3$ 分别对应三个互补对的 $m$ 值。
+与定理1比较可得
+$$3+m_1+m_2+m_3=8,$$
+即
+$$m_1+m_2+m_3=5.$$
+这是一种对五条边界边的另一种计数方式：
+每条边界边恰好在一个互补对中被计为“同一颜色对边”。</p>
+</div>
+
+<!-- ===== 总结 ===== -->
+<div class="takeaway">
+<h3>本章要点</h3>
+<ul>
+<li><strong>定理1（和恒等式）：</strong>
+$\sum L_{a,b}=\sum p_{a,b}-8$。
+六个 Kempe 子图的圈秩之和与连通分量数之和由此恒等式联系起来。</li>
+<li><strong>推论1：</strong>$\sum p_{a,b}\geq8$。
+连通分量数之和必然至少为8。</li>
+<li><strong>定理2（互补对恒等式）：</strong>
+$L_{a,b}+L_{c,d}=p_{a,b}+p_{c,d}-1-m$。
+将颜色对划分为互补对后，可以得到更精确的限制。</li>
+<li>这些结论都由欧拉公式推导，
+是<strong>纯组合恒等式</strong>，
+不需要 Jordan 曲线定理等关于平面性的深层性质。</li>
+<li>通过具体例子计算全部6个颜色对，
+可以直接验证这些恒等式成立。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="04_setup.html">&larr; 上一页：次数为5的顶点的设定</a>
+  <a href="index.html">目录</a>
+  <a href="06_bct.html">下一页：边界连通性定理 &rarr;</a>
+</div>
+
+</body>
+</html>

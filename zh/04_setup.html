@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4章：次数为5的顶点的设置 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="03_kempe_chains.html">&larr; 上一页</a>
+  <a href="index.html">目录</a>
+  <a href="05_cycle_rank.html">下一页 &rarr;</a>
+</div>
+
+<p class="chapter-number">第4章</p>
+<h1>次数为5的顶点的设置</h1>
+
+<div class="learning-box">
+<h3>本页所学内容</h3>
+<ul>
+<li>什么是极小反例</li>
+<li>删除顶点的操作</li>
+<li>近三角剖分（near-triangulation）</li>
+<li>5-环边界与双重颜色 $d$</li>
+<li>连通度（connectivity）的定义</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong>第1章（图与欧拉公式）、第2章（正规着色）、第3章（Kempe链）
+</div>
+
+<!-- ===== 4.1 极小反例 ===== -->
+<h2>极小反例</h2>
+
+<div class="thm-box definition">
+<strong>定义（极小反例）。</strong>
+假设四色定理为假。那么，必然存在至少一个无法进行正规4着色的平面图。
+在这些图中，取<strong>顶点数最少</strong>的图 $G$，并称之为<strong>极小反例</strong>（minimal counterexample）。
+</div>
+
+<div class="explanation">
+<h4>极小反例的直观理解</h4>
+<p>如果“四色定理是错的”，那么某处必然存在无法用4种颜色着色的平面图。
+在所有这类“坏图”中，选择顶点数最少的那个图。
+这就是极小反例。</p>
+<p>极小反例的关键在于：所有顶点数少于 $G$ 的平面图都可以进行4着色。
+因此，如果从 $G$ 中删除一个顶点，剩余图应当可以进行4着色。</p>
+</div>
+
+<div class="thm-box">
+<strong>命题（极小反例的基本性质）。</strong>
+极小反例 $G$ 是球面上的三角剖分，即：
+<ul style="font-style:normal;">
+<li>$G$ 是单连通平面图</li>
+<li>所有面都是三角形（由3条边围成的面）</li>
+<li>$E = 3V - 6$（由欧拉公式导出的边数公式）</li>
+</ul>
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明概要。</span>
+<ul>
+<li>若 $G$ 不连通，则最大的连通分量也是顶点数更少的反例，矛盾。</li>
+<li>若存在非三角形的面，则可以添加对角线将其三角剖分。添加边会使着色更加困难（约束增加），因此三角剖分仍然是反例。</li>
+<li>由欧拉公式可得边数公式 $E = 3V - 6$。</li>
+</ul>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="thm-box">
+<strong>命题（次数限制）。</strong>
+令 $G$ 为三角剖分。由欧拉公式可得：
+$$\sum_{v \in V} (6 - \deg(v)) = 12$$
+因此必然存在一个顶点 $v$ 满足 $\deg(v) \leq 5$。
+</div>
+
+<div class="explanation">
+<h4>各次数对应的情形</h4>
+<p>关注次数较小的顶点 $v$ 时，会出现以下不同情况：</p>
+<ul>
+<li><strong>$\deg(v) \leq 3$：</strong>$v$ 的邻点最多使用3种颜色。因此至少有一种颜色未被使用，可以直接给 $v$ 着色。非常简单！</li>
+<li><strong>$\deg(v) = 4$：</strong>可以用第3章介绍的Kempe交换进行一次交换，从而减少邻点使用的颜色数，使 $v$ 能够着色（见下述引理）。</li>
+<li><strong>$\deg(v) = 5$：</strong>这是困难情形。Kempe交换可能无法奏效。
+<strong>从本章开始处理的正是这种情形。</strong></li>
+</ul>
+</div>
+
+<!-- ===== 次数4的引理 ===== -->
+<h3>次数为4的情形：一次交换就足够</h3>
+
+<div class="thm-box">
+<strong>引理（次数为4的顶点的着色扩展）。</strong>
+令 $G$ 为球面上的三角剖分，令 $v$ 为满足 $\deg(v)=4$ 的顶点。
+对于 $G \setminus v$ 的任意正规4着色 $\varphi$，都可以通过<strong>至多一次</strong>Kempe交换，
+将其转换为可以扩展到 $v$ 的着色。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+将 $v$ 的4个邻点依照4-环的顺序记为 $u_0,u_1,u_2,u_3$。
+
+<p><strong>情形1：$N(v)$ 中只出现不超过3种颜色。</strong><br>
+直接将未使用的颜色分配给 $v$。不需要交换（0次交换）。</p>
+
+<p><strong>情形2：$N(v)$ 中出现全部4种颜色。</strong><br>
+由于 $|N(v)|=4$ 且恰好使用了全部4种颜色，每个邻点都具有不同的颜色。
+不妨设
+$\varphi(u_0)=0,\varphi(u_1)=1,\varphi(u_2)=2,\varphi(u_3)=3$。</p>
+
+<p>$u_0$ 与 $u_2$ 在4-环上处于<strong>对角</strong>位置（互不相邻）。
+考虑 $H_{0,2}$，即由颜色0和颜色2构成的Kempe子图。</p>
+
+<ul>
+<li>若 $u_0$（颜色0）和 $u_2$（颜色2）属于 $H_{0,2}$ 的<strong>不同分量</strong>：
+对包含 $u_0$ 的分量进行 $0\leftrightarrow2$ 交换，则 $u_0$ 变成颜色2。
+此时 $N(v)$ 的颜色变为 $\{2,1,2,3\}$，颜色0消失，因此可将颜色0分配给 $v$。</li>
+<li>若 $u_0$ 与 $u_2$ 属于 $H_{0,2}$ 的<strong>同一分量</strong>：
+考虑 $u_1$（颜色1）与 $u_3$（颜色3）。集合 $\{1,3\}$ 是 $\{0,2\}$ 的补集。
+连接 $u_0$ 与 $u_2$ 的 $H_{0,2}$ 路径，其与Jordan闭曲线定理类似的论证可以将
+$u_1$ 与 $u_3$ 分隔开。因此，$u_1$ 与 $u_3$ 属于 $H_{1,3}$ 的<strong>不同分量</strong>。
+对包含 $u_1$ 的分量进行 $1\leftrightarrow3$ 交换，则 $u_1$ 变成颜色3，
+此时 $N(v)$ 的颜色变为 $\{0,3,2,3\}$，颜色1消失，因此可将颜色1分配给 $v$。</li>
+</ul>
+<p>无论何种情况，都可以通过至多一次Kempe交换为 $v$ 着色。
+<span class="proof-end">$\QED$</span></p>
+</div>
+
+<div class="explanation">
+<h4>证明要点</h4>
+<p>4-环边界上的对角顶点 $(u_0,u_2)$ 与 $(u_1,u_3)$ 构成<strong>互补对</strong>。
+若其中一对位于同一条Kempe链上，则该路径会分隔另一对。
+因此，<strong>至少有一对</strong>必然属于不同的分量，可以通过交换合并颜色。</p>
+<p>这是次数为5时情形A（合并交换）原型。
+次数为4时只有一组互补对，因此结论无条件成立；而次数为5时存在三组非$d$配对，
+所以需要辅助观察SO1。</p>
+</div>
+
+<div class="example-block">
+<h4>具体例：次数为4的顶点的Kempe交换</h4>
+<p>在下图中，$v$ 是中央顶点（次数为4），其邻点为 $u_0,u_1,u_2,u_3$。</p>
+
+<div class="figure">
+<svg width="580" height="220" viewBox="0 0 580 220">
+  <!-- ===== 交换前 ===== -->
+  <text x="120" y="15" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">交换前</text>
+  <!-- Square boundary -->
+  <line x1="50" y1="50" x2="190" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="190" y1="50" x2="190" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="190" y1="190" x2="50" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="50" y1="190" x2="50" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <!-- Diagonals to center -->
+  <line x1="120" y1="120" x2="50" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="120" y1="120" x2="190" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="120" y1="120" x2="190" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="120" y1="120" x2="50" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <!-- u0 (color 0, red) -->
+  <circle cx="50" cy="50" r="16" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="50" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">0</text>
+  <text x="30" y="40" font-size="11" fill="#4a5568">$u_0$</text>
+  <!-- u1 (color 1, blue) -->
+  <circle cx="190" cy="50" r="16" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="190" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
+  <text x="210" y="40" font-size="11" fill="#4a5568">$u_1$</text>
+  <!-- u2 (color 2, green) -->
+  <circle cx="190" cy="190" r="16" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="190" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
+  <text x="210" y="200" font-size="11" fill="#4a5568">$u_2$</text>
+  <!-- u3 (color 3, yellow) -->
+  <circle cx="50" cy="190" r="16" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="50" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
+  <text x="30" y="200" font-size="11" fill="#4a5568">$u_3$</text>
+  <!-- v -->
+  <circle cx="120" cy="120" r="14" fill="#e2e8f0" stroke="#4a5568" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="120" y="125" text-anchor="middle" font-size="11" fill="#4a5568">$v$?</text>
+  <text x="120" y="210" text-anchor="middle" font-size="11" fill="#805ad5">$u_0(0)$ 与 $u_2(2)$：属于不同的 $H_{0,2}$ 分量</text>
+
+  <!-- Arrow -->
+  <text x="270" y="115" text-anchor="middle" font-size="24" fill="#805ad5">&rArr;</text>
+  <text x="270" y="135" text-anchor="middle" font-size="10" fill="#805ad5">对 $u_0$ 所在的分量</text>
+  <text x="270" y="148" text-anchor="middle" font-size="10" fill="#805ad5">进行 $0 \leftrightarrow 2$ 交换</text>
+
+  <!-- ===== 交换后 ===== -->
+  <text x="430" y="15" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">交换后</text>
+  <line x1="360" y1="50" x2="500" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="500" y1="50" x2="500" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="500" y1="190" x2="360" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="360" y1="190" x2="360" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="430" y1="120" x2="360" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="430" y1="120" x2="500" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="430" y1="120" x2="500" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="430" y1="120" x2="360" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <circle cx="360" cy="50" r="16" fill="#38a169" stroke="#805ad5" stroke-width="3"/>
+  <text x="360" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
+  <text x="340" y="40" font-size="11" fill="#805ad5">$u_0$</text>
+  <circle cx="500" cy="50" r="16" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="500" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
+  <text x="520" y="40" font-size="11" fill="#4a5568">$u_1$</text>
+  <circle cx="500" cy="190" r="16" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="500" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
+  <text x="520" y="200" font-size="11" fill="#4a5568">$u_2$</text>
+  <circle cx="360" cy="190" r="16" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="360" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
+  <text x="340" y="200" font-size="11" fill="#4a5568">$u_3$</text>
+  <circle cx="430" cy="120" r="14" fill="#e53e3e" stroke="#e53e3e" stroke-width="2"/>
+  <text x="430" y="126" text-anchor="middle" font-size="12" fill="white" font-weight="bold">0</text>
+  <text x="460" y="118" font-size="11" fill="#e53e3e" font-weight="bold">$v$!</text>
+  <text x="430" y="210" text-anchor="middle" font-size="11" fill="#38a169">$N(v)=\{2,1,2,3\}$：颜色0空缺 → $v=0$</text>
+</svg>
+<div class="figure-caption">$u_0$ 与 $u_2$ 属于 $H_{0,2}$ 的不同分量。对 $u_0$ 所在分量进行 $0\leftrightarrow2$ 交换后，颜色0空缺，可将颜色0分配给 $v$。</div>
+</div>
+
+<p><strong>另一种情形</strong>（$u_0$ 与 $u_2$ 属于相同的 $H_{0,2}$ 分量）：</p>
+<div class="figure">
+<svg width="580" height="240" viewBox="0 0 580 240">
+  <!-- ===== 交换前 ===== -->
+  <text x="120" y="15" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">交换前</text>
+  <line x1="50" y1="50" x2="190" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="190" y1="50" x2="190" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="190" y1="190" x2="50" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="50" y1="190" x2="50" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="120" y1="120" x2="50" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="120" y1="120" x2="190" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="120" y1="120" x2="190" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="120" y1="120" x2="50" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <!-- H_{0,2} chain -->
+  <path d="M 50,50 C 10,120 10,180 50,190 C 90,200 150,200 190,190"
+        stroke="#805ad5" stroke-width="2.5" fill="none" stroke-dasharray="6,4" opacity="0.5"/>
+  <text x="10" y="130" font-size="10" fill="#805ad5">$H_{0,2}$ 路径</text>
+  <circle cx="50" cy="50" r="16" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="50" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">0</text>
+  <text x="30" y="40" font-size="11" fill="#4a5568">$u_0$</text>
+  <circle cx="190" cy="50" r="16" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="190" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
+  <text x="210" y="40" font-size="11" fill="#4a5568">$u_1$</text>
+  <circle cx="190" cy="190" r="16" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="190" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
+  <text x="210" y="200" font-size="11" fill="#4a5568">$u_2$</text>
+  <circle cx="50" cy="190" r="16" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="50" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
+  <text x="30" y="200" font-size="11" fill="#4a5568">$u_3$</text>
+  <circle cx="120" cy="120" r="14" fill="#e2e8f0" stroke="#4a5568" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="120" y="125" text-anchor="middle" font-size="11" fill="#4a5568">$v$?</text>
+  <text x="120" y="228" text-anchor="middle" font-size="11" fill="#805ad5">$H_{0,2}$ 路径分隔 $u_1$ 与 $u_3$ → 属于不同的 $H_{1,3}$ 分量</text>
+
+  <!-- Arrow -->
+  <text x="270" y="115" text-anchor="middle" font-size="24" fill="#805ad5">&rArr;</text>
+  <text x="270" y="135" text-anchor="middle" font-size="10" fill="#805ad5">对 $u_1$ 所在的分量</text>
+  <text x="270" y="148" text-anchor="middle" font-size="10" fill="#805ad5">进行 $1 \leftrightarrow 3$ 交换</text>
+
+  <!-- ===== 交换后 ===== -->
+  <text x="430" y="15" text-anchor="middle" font-size="13" fill="#4a5568" font-weight="bold">交换后</text>
+  <line x1="360" y1="50" x2="500" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="500" y1="50" x2="500" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="500" y1="190" x2="360" y2="190" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="360" y1="190" x2="360" y2="50" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="430" y1="120" x2="360" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="430" y1="120" x2="500" y2="50" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="430" y1="120" x2="500" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <line x1="430" y1="120" x2="360" y2="190" stroke="#cbd5e0" stroke-width="1"/>
+  <circle cx="360" cy="50" r="16" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="360" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">0</text>
+  <text x="340" y="40" font-size="11" fill="#4a5568">$u_0$</text>
+  <circle cx="500" cy="50" r="16" fill="#d69e2e" stroke="#805ad5" stroke-width="3"/>
+  <text x="500" y="56" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
+  <text x="520" y="40" font-size="11" fill="#805ad5">$u_1$</text>
+  <circle cx="500" cy="190" r="16" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="500" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
+  <text x="520" y="200" font-size="11" fill="#4a5568">$u_2$</text>
+  <circle cx="360" cy="190" r="16" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="360" y="196" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
+  <text x="340" y="200" font-size="11" fill="#4a5568">$u_3$</text>
+  <circle cx="430" cy="120" r="14" fill="#3182ce" stroke="#3182ce" stroke-width="2"/>
+  <text x="430" y="126" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
+  <text x="460" y="118" font-size="11" fill="#3182ce" font-weight="bold">$v$!</text>
+  <text x="430" y="228" text-anchor="middle" font-size="11" fill="#38a169">$N(v)=\{0,3,2,3\}$：颜色1空缺 → $v=1$</text>
+</svg>
+<div class="figure-caption">$u_0$ 与 $u_2$ 属于相同的 $H_{0,2}$ 分量。$H_{0,2}$ 路径分隔 $u_1$ 与 $u_3$，
+因此对 $u_1$ 所在的 $H_{1,3}$ 分量进行 $1\leftrightarrow3$ 交换。颜色1变为空缺，可将其分配给 $v$。</div>
+</div>
+</div>
+
+<div class="example-block">
+<h4>包含次数为5的顶点的小型三角剖分例子</h4>
+<p>最简单的例子是<strong>轮图</strong> $W_5$（wheel graph）。
+中心顶点 $v$ 有5个邻点 $v_0,v_1,v_2,v_3,v_4$。</p>
+<div class="figure">
+<svg width="300" height="300" viewBox="0 0 300 300">
+  <text x="150" y="20" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">轮图 $W_5$</text>
+  <!-- 外部五边形边 -->
+  <line x1="150" y1="45" x2="248" y2="116" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="248" y1="116" x2="211" y2="228" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="211" y1="228" x2="89" y2="228" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="89" y1="228" x2="52" y2="116" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="52" y1="116" x2="150" y2="45" stroke="#cbd5e0" stroke-width="1.5"/>
+  <!-- 辐条边 -->
+  <line x1="150" y1="150" x2="150" y2="45" stroke="#a0aec0" stroke-width="1.5"/>
+  <line x1="150" y1="150" x2="248" y2="116" stroke="#a0aec0" stroke-width="1.5"/>
+  <line x1="150" y1="150" x2="211" y2="228" stroke="#a0aec0" stroke-width="1.5"/>
+  <line x1="150" y1="150" x2="89" y2="228" stroke="#a0aec0" stroke-width="1.5"/>
+  <line x1="150" y1="150" x2="52" y2="116" stroke="#a0aec0" stroke-width="1.5"/>
+  <!-- 中心顶点 v -->
+  <circle cx="150" cy="150" r="16" fill="#718096" stroke="#2d3748" stroke-width="2"/>
+  <text x="150" y="155" text-anchor="middle" font-size="14" fill="white" font-weight="bold">v</text>
+  <!-- 外部顶点 -->
+  <circle cx="150" cy="45" r="14" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="150" y="50" text-anchor="middle" font-size="11" fill="#2d3748" font-weight="bold">$v_0$</text>
+  <circle cx="248" cy="116" r="14" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="248" y="121" text-anchor="middle" font-size="11" fill="#2d3748" font-weight="bold">$v_1$</text>
+  <circle cx="211" cy="228" r="14" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="211" y="233" text-anchor="middle" font-size="11" fill="#2d3748" font-weight="bold">$v_2$</text>
+  <circle cx="89" cy="228" r="14" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="89" y="233" text-anchor="middle" font-size="11" fill="#2d3748" font-weight="bold">$v_3$</text>
+  <circle cx="52" cy="116" r="14" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="52" y="121" text-anchor="middle" font-size="11" fill="#2d3748" font-weight="bold">$v_4$</text>
+</svg>
+<div class="figure-caption">轮图 $W_5$：中心顶点 $v$ 的次数为5；外部的5个顶点构成一个5-环。</div>
+</div>
+<p>从 $W_5$ 中删除中心顶点 $v$ 后，剩下的只有一个5边形（5-环）。
+这就是“近三角剖分”的最简单例子。</p>
+</div>
+
+<!-- ===== 4.2 Near-triangulation ===== -->
+<h2>近三角剖分（Near-triangulation）</h2>
+
+<div class="thm-box definition">
+<strong>定义（近三角剖分）。</strong>
+在极小反例 $G$ 中选择一个次数为5的顶点 $v$，并将 $v$ 与所有与之相连的边一起删除，记所得图为 $G\setminus v$。
+图 $G\setminus v$ 是满足以下性质的<strong>近三角剖分</strong>：
+<ul style="font-style:normal;">
+<li>顶点数：$V'=V-1$</li>
+<li>$v$ 的5个邻点 $v_0,v_1,v_2,v_3,v_4$ 构成一个<strong>5-环边界</strong></li>
+<li>内部的所有面都是三角形</li>
+<li>只有外面（边界面）是五边形</li>
+<li>边数：$E'=3V'-8$（由欧拉公式得到）</li>
+</ul>
+</div>
+
+<div class="explanation">
+<h4>为什么会形成5-环？</h4>
+<p>由于 $G$ 是三角剖分，顶点 $v$ 的邻点依次由边相连。
+因此它们构成闭路 $v_0-v_1-v_2-v_3-v_4-v_0$（一个5-环）。
+删除 $v$ 后，这个5-环就成为“空洞”的边界。</p>
+<p>内部区域中的图保持不变，即原三角剖分中与 $v$ 无关的部分仍然存在，
+因此内部的所有面仍然是三角形。</p>
+</div>
+
+<div class="example-block">
+<h4>具体例：从 $W_5$ 删除顶点</h4>
+<p>从轮图 $W_5$ 中删除中心顶点 $v$ 后，只剩下一个5-环。</p>
+<div class="figure">
+<svg width="600" height="260" viewBox="0 0 600 260">
+  <!-- 左：删除前的 W5 -->
+  <text x="140" y="20" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">$W_5$（删除前）</text>
+  <line x1="140" y1="50" x2="225" y2="112" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="225" y1="112" x2="193" y2="210" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="193" y1="210" x2="87" y2="210" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="87" y1="210" x2="55" y2="112" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="55" y1="112" x2="140" y2="50" stroke="#cbd5e0" stroke-width="1.5"/>
+  <!-- 辐条 -->
+  <line x1="140" y1="140" x2="140" y2="50" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="140" y1="140" x2="225" y2="112" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="140" y1="140" x2="193" y2="210" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="140" y1="140" x2="87" y2="210" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="140" y1="140" x2="55" y2="112" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <!-- 中心 -->
+  <circle cx="140" cy="140" r="16" fill="#e53e3e" stroke="#c53030" stroke-width="2"/>
+  <text x="140" y="145" text-anchor="middle" font-size="14" fill="white" font-weight="bold">v</text>
+  <!-- 外部顶点 -->
+  <circle cx="140" cy="50" r="13" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="140" y="38" text-anchor="middle" font-size="11" fill="#2d3748">$v_0$</text>
+  <circle cx="225" cy="112" r="13" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="242" y="106" text-anchor="start" font-size="11" fill="#2d3748">$v_1$</text>
+  <circle cx="193" cy="210" r="13" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="206" y="224" text-anchor="start" font-size="11" fill="#2d3748">$v_2$</text>
+  <circle cx="87" cy="210" r="13" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="72" y="224" text-anchor="end" font-size="11" fill="#2d3748">$v_3$</text>
+  <circle cx="55" cy="112" r="13" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="38" y="106" text-anchor="end" font-size="11" fill="#2d3748">$v_4$</text>
+
+  <!-- Arrow -->
+  <text x="300" y="135" text-anchor="middle" font-size="28" fill="#e53e3e">&rArr;</text>
+  <text x="300" y="155" text-anchor="middle" font-size="11" fill="#e53e3e">删除 $v$</text>
+
+  <!-- 右：只剩五边形 -->
+  <text x="460" y="20" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">$G \setminus v$（近三角剖分）</text>
+  <line x1="460" y1="50" x2="545" y2="112" stroke="#3182ce" stroke-width="2.5"/>
+  <line x1="545" y1="112" x2="513" y2="210" stroke="#3182ce" stroke-width="2.5"/>
+  <line x1="513" y1="210" x2="407" y2="210" stroke="#3182ce" stroke-width="2.5"/>
+  <line x1="407" y1="210" x2="375" y2="112" stroke="#3182ce" stroke-width="2.5"/>
+  <line x1="375" y1="112" x2="460" y2="50" stroke="#3182ce" stroke-width="2.5"/>
+  <text x="460" y="150" text-anchor="middle" font-size="12" fill="#3182ce" font-style="italic">五边形面</text>
+  <circle cx="460" cy="50" r="13" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+  <text x="460" y="38" text-anchor="middle" font-size="11" fill="#2d3748">$v_0$</text>
+  <circle cx="545" cy="112" r="13" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+  <text x="562" y="106" text-anchor="start" font-size="11" fill="#2d3748">$v_1$</text>
+  <circle cx="513" cy="210" r="13" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+  <text x="526" y="224" text-anchor="start" font-size="11" fill="#2d3748">$v_2$</text>
+  <circle cx="407" cy="210" r="13" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+  <text x="392" y="224" text-anchor="end" font-size="11" fill="#2d3748">$v_3$</text>
+  <circle cx="375" cy="112" r="13" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+  <text x="358" y="106" text-anchor="end" font-size="11" fill="#2d3748">$v_4$</text>
+</svg>
+<div class="figure-caption">左：删除 $W_5$ 的中心顶点 $v$（红色）及其相连边（红色虚线）。右：剩余图 $G\setminus v$ 是具有5-环边界的近三角剖分。</div>
+</div>
+</div>
+
+<div class="thm-box lemma">
+<strong>引理（边数公式）。</strong>
+若 $G\setminus v$ 是具有 $V'$ 个顶点的近三角剖分（一个五边形外面和若干三角形内部面），则：
+$$E'=3V'-8$$
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+使用欧拉公式 $V'-E'+F'=2$。
+设内部三角形面的数量为 $f_3$，由于外面有一个五边形，因此
+$F'=f_3+1$。
+每个三角形面有3条边，而内部边被两个面共享；边界边共有5条，被外面和内部面各计一次。
+边数统计可得：
+$$2E'=3f_3+5$$
+即
+$$f_3=\frac{2E'-5}{3}$$
+于是：
+$$F'=f_3+1=\frac{2E'-5}{3}+1=\frac{2E'-2}{3}$$
+代入欧拉公式：
+$$V'-E'+\frac{2E'-2}{3}=2$$
+$$3V'-3E'+2E'-2=6$$
+$$3V'-E'=8$$
+$$E'=3V'-8$$
+<span class="proof-end">$\QED$</span>
+</div>
+
+<!-- ===== 4.3 边界着色 ===== -->
+<h2>边界着色</h2>
+
+<div class="thm-box">
+<strong>命题（极小性的推论）。</strong>
+若 $G$ 是极小反例，则 $G\setminus v$ 的顶点数少于 $G$，因此
+$G\setminus v$ 一定具有正规4着色 $\varphi$。
+</div>
+
+<div class="explanation">
+<h4>边界上的颜色分类</h4>
+<p>$\varphi$ 是 $G\setminus v$ 的正规4着色。它将颜色集合 $\{0,1,2,3\}$ 中的若干颜色分配给5个边界顶点
+$v_0,\ldots,v_4$。</p>
+<ul>
+<li><strong>边界上至多出现3种颜色：</strong>选择未使用的颜色给 $v$ 着色，即得到 $G$ 的正规4着色，矛盾！</li>
+<li><strong>边界上出现全部4种颜色：</strong>此时没有可以直接分配给 $v$ 的颜色。<strong>这是唯一的困难情形。</strong></li>
+</ul>
+<p>因此，如果 $G$ 确实是真正的反例，那么对于 $G\setminus v$ 的<strong>每一个</strong>正规4着色，
+都必须在边界上出现全部4种颜色。</p>
+</div>
+
+<div class="thm-box">
+<strong>命题（鸽巢原理中的双重颜色）。</strong>
+将4种颜色分配给5个顶点时，由鸽巢原理可知：
+至少一种颜色出现了两次以上。准确地说：
+<ul style="font-style:normal;">
+<li>恰好一种颜色出现2次，其余3种颜色各出现1次</li>
+<li>将这唯一出现两次的颜色称为 <strong>$d$</strong>（双重颜色，double color）</li>
+<li>具有颜色 $d$ 的两个顶点称为<strong>边界对</strong>（boundary pair）$b_1,b_2$</li>
+</ul>
+</div>
+
+<div class="example-block">
+<h4>具体例：$W_5$ 的着色</h4>
+<p>下面是将 $G\setminus v$（即5-环）进行正规4着色的例子：</p>
+<div class="figure">
+<svg width="340" height="300" viewBox="0 0 340 300">
+  <!-- 五边形边 -->
+  <line x1="170" y1="45" x2="268" y2="116" stroke="#cbd5e0" stroke-width="2"/>
+  <line x1="268" y1="116" x2="231" y2="228" stroke="#cbd5e0" stroke-width="2"/>
+  <line x1="231" y1="228" x2="109" y2="228" stroke="#cbd5e0" stroke-width="2"/>
+  <line x1="109" y1="228" x2="72" y2="116" stroke="#cbd5e0" stroke-width="2"/>
+  <line x1="72" y1="116" x2="170" y2="45" stroke="#cbd5e0" stroke-width="2"/>
+  <!-- 顶点与颜色 -->
+  <circle cx="170" cy="45" r="18" fill="#e53e3e" stroke="#2d3748" stroke-width="2"/>
+  <text x="170" y="51" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="170" y="28" text-anchor="middle" font-size="12" fill="#2d3748">$v_0$</text>
+  <circle cx="268" cy="116" r="18" fill="#3182ce" stroke="#2d3748" stroke-width="2"/>
+  <text x="268" y="122" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="290" y="108" text-anchor="start" font-size="12" fill="#2d3748">$v_1$</text>
+  <circle cx="231" cy="228" r="18" fill="#e53e3e" stroke="#2d3748" stroke-width="2"/>
+  <text x="231" y="234" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="249" y="244" text-anchor="start" font-size="12" fill="#2d3748">$v_2$</text>
+  <circle cx="109" cy="228" r="18" fill="#38a169" stroke="#2d3748" stroke-width="2"/>
+  <text x="109" y="234" text-anchor="middle" font-size="13" fill="white" font-weight="bold">2</text>
+  <text x="89" y="244" text-anchor="end" font-size="12" fill="#2d3748">$v_3$</text>
+  <circle cx="72" cy="116" r="18" fill="#d69e2e" stroke="#2d3748" stroke-width="2"/>
+  <text x="72" y="122" text-anchor="middle" font-size="13" fill="white" font-weight="bold">3</text>
+  <text x="50" y="108" text-anchor="end" font-size="12" fill="#2d3748">$v_4$</text>
+  <text x="200" y="275" text-anchor="middle" font-size="12" fill="#e53e3e" font-weight="bold">$d=0$（红色为双重颜色）</text>
+  <text x="200" y="293" text-anchor="middle" font-size="12" fill="#4a5568">$b_1=v_0,\ b_2=v_2$</text>
+  <path d="M 170 63 Q 260 150 231 210" fill="none" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="252" y="150" text-anchor="start" font-size="10" fill="#e53e3e">边界对</text>
+</svg>
+<div class="figure-caption">对5-环进行正规4着色。颜色0（红色）在 $v_0$ 与 $v_2$ 上出现两次，故 $d=0$，边界对为 $(v_0,v_2)$。</div>
+</div>
+<p>在这种情况下，边界上出现了全部4种颜色，因此中心顶点 $v$ 没有可用颜色。
+需要通过Kempe交换修改边界上的着色。</p>
+</div>
+
+<!-- ===== 4.4 边界对的非相邻性 ===== -->
+<h2>边界对的非相邻性</h2>
+
+<div class="thm-box">
+<strong>命题（边界对互不相邻）。</strong>
+若 $\varphi$ 是正规着色，则具有相同颜色 $d$ 的边界对 $b_1,b_2$ 在
+5-环上<strong>不会相邻</strong>。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+正规着色要求相邻顶点具有不同的颜色。
+由于 $b_1$ 与 $b_2$ 的颜色均为 $d$，若它们相邻则违反正规性。$\QED$
+</div>
+
+<div class="explanation">
+<h4>5-环上的距离</h4>
+<p>在5-环上，若 $b_1$ 与 $b_2$ 不相邻，则它们之间的距离（环上最短路径的边数）
+<strong>恰好为2</strong>，因为在5-环上距离只有1或2，而距离1表示相邻。</p>
+</div>
+
+<div class="example-block">
+<h4>5-环上的非相邻位置</h4>
+<p>下面展示了在5-环上放置相同颜色的位置组合。</p>
+<div class="figure">
+<svg width="600" height="200" viewBox="0 0 600 200">
+  <!-- 情形1：v0,v2 -->
+  <text x="100" y="18" text-anchor="middle" font-size="12" fill="#4a5568" font-weight="bold">$(v_0,v_2)$：距离2</text>
+  <line x1="100" y1="35" x2="145" y2="68" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="145" y1="68" x2="128" y2="118" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="128" y1="118" x2="72" y2="118" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="72" y1="118" x2="55" y2="68" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="55" y1="68" x2="100" y2="35" stroke="#cbd5e0" stroke-width="1.5"/>
+  <circle cx="100" cy="35" r="11" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="145" cy="68" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="128" cy="118" r="11" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="72" cy="118" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="55" cy="68" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="100" y="150" text-anchor="middle" font-size="11" fill="#38a169" font-weight="bold">允许</text>
+
+  <!-- 情形2：v0,v1（相邻，禁止） -->
+  <text x="300" y="18" text-anchor="middle" font-size="12" fill="#4a5568" font-weight="bold">$(v_0,v_1)$：距离1</text>
+  <line x1="300" y1="35" x2="345" y2="68" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="345" y1="68" x2="328" y2="118" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="328" y1="118" x2="272" y2="118" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="272" y1="118" x2="255" y2="68" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="255" y1="68" x2="300" y2="35" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="300" y1="35" x2="345" y2="68" stroke="#e53e3e" stroke-width="3"/>
+  <circle cx="300" cy="35" r="11" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="345" cy="68" r="11" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="328" cy="118" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="272" cy="118" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="255" cy="68" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="300" y="150" text-anchor="middle" font-size="11" fill="#e53e3e" font-weight="bold">不允许（相邻！）</text>
+
+  <!-- 情形3：v1,v3 -->
+  <text x="500" y="18" text-anchor="middle" font-size="12" fill="#4a5568" font-weight="bold">$(v_1,v_3)$：距离2</text>
+  <line x1="500" y1="35" x2="545" y2="68" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="545" y1="68" x2="528" y2="118" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="528" y1="118" x2="472" y2="118" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="472" y1="118" x2="455" y2="68" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="455" y1="68" x2="500" y2="35" stroke="#cbd5e0" stroke-width="1.5"/>
+  <circle cx="500" cy="35" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="545" cy="68" r="11" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="528" cy="118" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="472" cy="118" r="11" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="455" cy="68" r="11" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="500" y="150" text-anchor="middle" font-size="11" fill="#38a169" font-weight="bold">允许</text>
+</svg>
+<div class="figure-caption">在5-环上放置相同颜色的可行位置。只有距离为2的配对才被允许（满足正规着色条件）。</div>
+</div>
+</div>
+
+<div class="thm-box corollary">
+<strong>推论（标准构型）。</strong>
+不失一般性（WLOG），可以作如下假设：
+<ul style="font-style:normal;">
+<li>$b_1=v_0,\ b_2=v_2$</li>
+<li>$d=\varphi(v_0)=\varphi(v_2)$（双重颜色）</li>
+<li>其余三个顶点 $v_1,v_3,v_4$ 分别具有互不相同且都不是$d$的颜色</li>
+</ul>
+</div>
+
+<div class="explanation">
+<h4>为什么可以不失一般性？</h4>
+<p>利用5-环的循环对称性（共5种旋转方式）和颜色置换对称性，
+可以将边界对的位置标准化为 $(v_0,v_2)$，并将双重颜色标准化为 $d$。
+以下将这种构型称为<strong>标准构型</strong>。</p>
+</div>
+
+<!-- ===== 4.5 连通度的定义 ===== -->
+<h2>连通度的定义</h2>
+
+<div class="thm-box definition">
+<strong>定义（连接颜色）。</strong>
+对于非$d$颜色 $x\in\{0,1,2,3\}\setminus\{d\}$，
+若在 $G\setminus v$ 的Kempe子图 $H_{d,x}$ 中，
+$b_1$ 与 $b_2$ 属于<strong>同一个连通分量</strong>，
+则称 $x$ 为<strong>连接颜色</strong>（connecting color）。
+</div>
+
+<div class="thm-box definition">
+<strong>定义（连通度）。</strong>
+$$\conn=\#\{x\in\{0,1,2,3\}\setminus\{d\}\mid x\text{ 是连接颜色}\}$$
+也就是说，$\conn$ 表示在3种非$d$颜色中，有多少种能够在 $H_{d,x}$ 中连接 $b_1$ 与 $b_2$。
+$\conn$ 的取值范围为 $\{0,1,2,3\}$。
+</div>
+
+<div class="explanation">
+<h4>连通度的直观理解</h4>
+<p>连通度衡量了在边界对 $b_1,b_2$ 附近，Kempe链之间的纠缠程度。</p>
+<ul>
+<li><strong>$\conn=0$：</strong>没有非$d$颜色能够连接 $b_1$ 与 $b_2$；对所有 $H_{d,x}$而言，$b_1$ 与 $b_2$ 都属于不同分量。</li>
+<li><strong>$\conn=1$：</strong>恰好一种颜色能够连接它们。</li>
+<li><strong>$\conn=2$：</strong>有两种颜色能够连接它们。</li>
+<li><strong>$\conn=3$：</strong>所有颜色都能够连接它们。这是“纠缠程度”最高的情形。</li>
+</ul>
+<p>$\conn$ 越小，通过Kempe交换改变边界颜色就越容易，$v$ 就越容易着色。</p>
+</div>
+
+<div class="example-block">
+<h4>对连通度的直观理解</h4>
+<p>在标准构型 $\varphi(v_0)=\varphi(v_2)=d$（红色，颜色0）下，
+考虑3种非$d$颜色：$\gamma$（蓝色，颜色1）、$\alpha$（绿色，颜色2）和 $\beta$（黄色，颜色3）。</p>
+<div class="figure">
+<svg width="500" height="350" viewBox="0 0 500 350">
+  <!-- 5-环边界 -->
+  <line x1="250" y1="40" x2="358" y2="118" stroke="#a0aec0" stroke-width="2"/>
+  <line x1="358" y1="118" x2="317" y2="248" stroke="#a0aec0" stroke-width="2"/>
+  <line x1="317" y1="248" x2="183" y2="248" stroke="#a0aec0" stroke-width="2"/>
+  <line x1="183" y1="248" x2="142" y2="118" stroke="#a0aec0" stroke-width="2"/>
+  <line x1="142" y1="118" x2="250" y2="40" stroke="#a0aec0" stroke-width="2"/>
+
+  <text x="250" y="170" text-anchor="middle" font-size="14" fill="#a0aec0" font-style="italic">$G\setminus v$ 的内部</text>
+
+  <!-- 示例 Kempe 路径 -->
+  <path d="M 250 58 C 280 90, 320 130, 340 160 S 330 210, 317 230"
+        fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="350" y="160" text-anchor="start" font-size="11" fill="#805ad5">$H_{d,\gamma}$ 的路径？</text>
+
+  <!-- 顶点 -->
+  <circle cx="250" cy="40" r="20" fill="#e53e3e" stroke="#2d3748" stroke-width="2"/>
+  <text x="250" y="46" text-anchor="middle" font-size="14" fill="white" font-weight="bold">$d$</text>
+  <text x="250" y="18" text-anchor="middle" font-size="13" fill="#2d3748" font-weight="bold">$v_0=b_1$</text>
+
+  <circle cx="358" cy="118" r="20" fill="#3182ce" stroke="#2d3748" stroke-width="2"/>
+  <text x="358" y="124" text-anchor="middle" font-size="14" fill="white" font-weight="bold">$\gamma$</text>
+  <text x="388" y="110" text-anchor="start" font-size="13" fill="#2d3748" font-weight="bold">$v_1$</text>
+
+  <circle cx="317" cy="248" r="20" fill="#e53e3e" stroke="#2d3748" stroke-width="2"/>
+  <text x="317" y="254" text-anchor="middle" font-size="14" fill="white" font-weight="bold">$d$</text>
+  <text x="345" y="264" text-anchor="start" font-size="13" fill="#2d3748" font-weight="bold">$v_2=b_2$</text>
+
+  <circle cx="183" cy="248" r="20" fill="#38a169" stroke="#2d3748" stroke-width="2"/>
+  <text x="183" y="254" text-anchor="middle" font-size="14" fill="white" font-weight="bold">$\alpha$</text>
+  <text x="155" y="264" text-anchor="end" font-size="13" fill="#2d3748" font-weight="bold">$v_3$</text>
+
+  <circle cx="142" cy="118" r="20" fill="#d69e2e" stroke="#2d3748" stroke-width="2"/>
+  <text x="142" y="124" text-anchor="middle" font-size="14" fill="white" font-weight="bold">$\beta$</text>
+  <text x="112" y="110" text-anchor="end" font-size="13" fill="#2d3748" font-weight="bold">$v_4$</text>
+</svg>
+<div class="figure-caption">5-环边界的标准构型。$v_0=b_1$ 与 $v_2=b_2$具有双重颜色 $d$（红色）。
+$v_1$ 为 $\gamma$（蓝色），$v_3$ 为 $\alpha$（绿色），$v_4$ 为 $\beta$（黄色）。
+紫色虚线表示在 $G\setminus v$ 内部存在一条连接 $b_1,b_2$ 的 $H_{d,\gamma}$ 路径的可能性。</div>
+</div>
+<p>若 $\gamma$ 是连接颜色，则意味着上述紫色虚线路径确实存在于 $G\setminus v$ 的内部，
+并且 $b_1,b_2$ 属于 $H_{d,\gamma}$ 的同一个连通分量。</p>
+</div>
+
+<h3>连通度与局部连接和整体连接</h3>
+
+<div class="thm-box definition">
+<strong>定义（局部连接与整体连接）。</strong>
+若颜色 $x$ 为连接颜色，则进一步根据在 $H_{d,x}$ 中包含 $b_1,b_2$ 的分量进行分类：
+<ul style="font-style:normal;">
+<li>$p_{d,x}$：$H_{d,x}$ 的连通分量数</li>
+<li>若 $p_{d,x}\geq2$（即 $b_1,b_2$ 同属于一个分量，但图中还存在其他分量），则称 $x$ 为<strong>局部连接</strong>（partially connecting）</li>
+<li>若 $p_{d,x}=1$（即整个 $H_{d,x}$ 只有一个连通分量），则称 $x$ 为<strong>整体连接</strong>（totally connecting）</li>
+</ul>
+</div>
+
+<div class="thm-box definition">
+<strong>定义（B4着色）。</strong>
+若正规4着色 $\varphi$ 同时满足以下条件，则称它为<strong>B4着色</strong>：
+<ul style="font-style:normal;">
+<li>$\conn=1$（恰好存在一种连接颜色 $\gamma$）</li>
+<li>$p_{d,\gamma}=1$（$\gamma$ 为整体连接，即 $H_{d,\gamma}$ 连通）</li>
+</ul>
+B4着色是最难通过Kempe交换解决的情形。
+</div>
+
+<div class="explanation">
+<h4>为什么B4最困难？</h4>
+<p>在B4着色中，唯一的连接颜色 $\gamma$ 对应的Kempe子图 $H_{d,\gamma}$ 是完全连通的。
+这意味着包含 $b_1,b_2$ 的分量就是唯一的分量。</p>
+<p>对 $H_{d,\gamma}$ 进行Kempe交换时，颜色 $d$ 和 $\gamma$ 在整个图中都会交换，
+无法进行局部交换。
+但另外两种颜色 $\alpha,\beta$ 都不能连接 $b_1,b_2$，
+因此可以利用它们的Kempe交换将边界对分隔开。
+问题在于：执行分隔操作后，$\gamma$ 是否仍然会造成阻碍。</p>
+</div>
+
+<div class="example-block">
+<h4>各连通度情形总结</h4>
+<div class="figure">
+<svg width="560" height="340" viewBox="0 0 560 340">
+  <!-- conn = 0 -->
+  <rect x="10" y="10" width="170" height="155" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="1.5"/>
+  <text x="95" y="32" text-anchor="middle" font-size="13" fill="#276749" font-weight="bold">$\conn=0$</text>
+  <circle cx="95" cy="65" r="8" fill="#e53e3e" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="130" cy="82" r="8" fill="#3182ce" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="120" cy="118" r="8" fill="#e53e3e" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="70" cy="118" r="8" fill="#38a169" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="60" cy="82" r="8" fill="#d69e2e" stroke="#2d3748" stroke-width="1"/>
+  <line x1="95" y1="73" x2="122" y2="79" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="130" y1="90" x2="120" y2="110" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="112" y1="118" x2="78" y2="118" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="70" y1="110" x2="60" y2="90" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="68" y1="79" x2="87" y2="68" stroke="#a0aec0" stroke-width="1"/>
+  <text x="95" y="145" text-anchor="middle" font-size="10" fill="#4a5568">全部互不连接</text>
+  <text x="95" y="158" text-anchor="middle" font-size="10" fill="#38a169" font-weight="bold">由BCT可知不会出现</text>
+
+  <!-- conn = 1 -->
+  <rect x="195" y="10" width="170" height="155" rx="8" fill="#fffff0" stroke="#d69e2e" stroke-width="1.5"/>
+  <text x="280" y="32" text-anchor="middle" font-size="13" fill="#975a16" font-weight="bold">$\conn=1$</text>
+  <circle cx="280" cy="65" r="8" fill="#e53e3e" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="315" cy="82" r="8" fill="#3182ce" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="305" cy="118" r="8" fill="#e53e3e" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="255" cy="118" r="8" fill="#38a169" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="245" cy="82" r="8" fill="#d69e2e" stroke="#2d3748" stroke-width="1"/>
+  <line x1="280" y1="73" x2="307" y2="79" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="315" y1="90" x2="305" y2="110" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="297" y1="118" x2="263" y2="118" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="255" y1="110" x2="245" y2="90" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="253" y1="79" x2="272" y2="68" stroke="#a0aec0" stroke-width="1"/>
+  <path d="M 280 73 C 290 95, 295 100, 305 110" fill="none" stroke="#805ad5" stroke-width="2"/>
+  <text x="280" y="145" text-anchor="middle" font-size="10" fill="#4a5568">只有1种颜色连接</text>
+  <text x="280" y="158" text-anchor="middle" font-size="10" fill="#975a16" font-weight="bold">包含B4情形</text>
+
+  <!-- conn = 2 -->
+  <rect x="380" y="10" width="170" height="155" rx="8" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.5"/>
+  <text x="465" y="32" text-anchor="middle" font-size="13" fill="#2b6cb0" font-weight="bold">$\conn=2$</text>
+  <circle cx="465" cy="65" r="8" fill="#e53e3e" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="500" cy="82" r="8" fill="#3182ce" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="490" cy="118" r="8" fill="#e53e3e" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="440" cy="118" r="8" fill="#38a169" stroke="#2d3748" stroke-width="1"/>
+  <circle cx="430" cy="82" r="8" fill="#d69e2e" stroke="#2d3748" stroke-width="1"/>
+  <line x1="465" y1="73" x2="492" y2="79" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="500" y1="90" x2="490" y2="110" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="482" y1="118" x2="448" y2="118" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="440" y1="110" x2="430" y2="90" stroke="#a0aec0" stroke-width="1"/>
+  <line x1="438" y1="79" x2="457" y2="68" stroke="#a0aec0" stroke-width="1"/>
+  <path d="M 465 73 C 475 95, 480 100, 490 110" fill="none" stroke="#805ad5" stroke-width="2"/>
+  <path d="M 465 73 C 450 90, 445 100, 440 110" fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="465" y="145" text-anchor="middle" font-size="10" fill="#4a5568">有2种颜色连接</text>
+  <text x="465" y="158" text-anchor="middle" font-size="10" fill="#2b6cb0" font-weight="bold">相对容易处理</text>
+
+  <!-- 底部总结表 -->
+  <rect x="30" y="185" width="500" height="140" rx="6" fill="#f7fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="280" y="210" text-anchor="middle" font-size="13" fill="#2d3748" font-weight="bold">情形分类概览</text>
+  <line x1="50" y1="220" x2="510" y2="220" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="100" y="240" text-anchor="middle" font-size="11" fill="#4a5568" font-weight="bold">情形</text>
+  <text x="260" y="240" text-anchor="middle" font-size="11" fill="#4a5568" font-weight="bold">说明</text>
+  <text x="450" y="240" text-anchor="middle" font-size="11" fill="#4a5568" font-weight="bold">难度</text>
+  <line x1="50" y1="248" x2="510" y2="248" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="100" y="268" text-anchor="middle" font-size="11" fill="#4a5568">$\conn=0$</text>
+  <text x="260" y="268" text-anchor="middle" font-size="11" fill="#4a5568">由BCT可知不会出现（空情形）</text>
+  <text x="450" y="268" text-anchor="middle" font-size="11" fill="#38a169">---</text>
+  <text x="100" y="288" text-anchor="middle" font-size="11" fill="#4a5568">$\conn\geq2$</text>
+  <text x="260" y="288" text-anchor="middle" font-size="11" fill="#4a5568">通过交换非连接颜色的Kempe链解决</text>
+  <text x="450" y="288" text-anchor="middle" font-size="11" fill="#38a169">容易</text>
+  <text x="100" y="308" text-anchor="middle" font-size="11" fill="#4a5568">$\conn=1$，局部</text>
+  <text x="260" y="308" text-anchor="middle" font-size="11" fill="#4a5568">通过两次局部交换解决</text>
+  <text x="450" y="308" text-anchor="middle" font-size="11" fill="#d69e2e">中等</text>
+  <text x="100" y="328" text-anchor="middle" font-size="11" fill="#e53e3e" font-weight="bold">B4</text>
+  <text x="260" y="328" text-anchor="middle" font-size="11" fill="#4a5568">$\conn=1$且整体连接，需要精细分析</text>
+  <text x="450" y="328" text-anchor="middle" font-size="11" fill="#e53e3e" font-weight="bold">困难</text>
+</svg>
+<div class="figure-caption">按连通度划分的总体情形。B4（$\conn=1$且整体连接）是证明的核心。</div>
+</div>
+</div>
+
+<div class="warning">
+<strong>注意：</strong>
+$\conn=0$ 的情形乍看似乎最简单，但第6章将证明的<strong>边界连通性定理（BCT）</strong>
+表明：当4种颜色全部出现在边界上时，$\conn=0$ <strong>绝不可能发生</strong>。
+因此，实际需要处理的只有 $\conn\geq1$ 的情形。
+</div>
+
+<!-- ===== 要点总结 ===== -->
+<div class="takeaway">
+<h3>要点总结</h3>
+<ul>
+<li>若四色定理为假，则存在一个<strong>极小反例</strong> $G$（三角剖分），且其中存在 $\deg(v)\leq5$ 的顶点。</li>
+<li>$\deg\leq4$ 的情形容易处理，因此证明可归结为 $\deg(v)=5$ 的情形。</li>
+<li>$G\setminus v$ 是<strong>近三角剖分</strong>，具有五边形边界 $v_0,\ldots,v_4$。</li>
+<li>由极小性可知，$G\setminus v$具有正规4着色；其困难情形是边界上出现全部4种颜色。</li>
+<li>由鸽巢原理，恰有一种颜色 $d$ 出现两次。这两个顶点（<strong>边界对</strong> $b_1,b_2$）在5-环上<strong>互不相邻</strong>。</li>
+<li><strong>连通度</strong> $\conn$ 是指能够连接 $b_1,b_2$ 的非$d$颜色的数量。</li>
+<li><strong>B4着色</strong>（$\conn=1$且整体连接）是最困难的情形，也是证明的核心。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="03_kempe_chains.html">&larr; 上一页：Kempe链与交换</a>
+  <a href="index.html">目录</a>
+  <a href="05_cycle_rank.html">下一页：环秩恒等式 &rarr;</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第13章：Kempe 链游戏 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="12_no_b4_recursion.html">&larr; 上一章</a>
+  <a href="index.html">目录</a>
+  <a href="14_four_color.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第13章</p>
+<h1>Kempe 链游戏</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>定理8：最多经过3次 Kempe 交换，即可将染色扩展到 $v$</li>
+<li>情形0：边界仅使用不超过3种颜色</li>
+<li>情形A：$\conn \geq 2$（合并交换）</li>
+<li>情形B：$\conn = 1$，局部连通</li>
+<li>情形C：$\conn = 1$，全局连通（B4）</li>
+<li>所有情形的完整推导过程</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong> 第4章（设定）、第6章（BCT）、第8—12章（乘积上界与 B4 分析）
+</div>
+
+<!-- ===== 13.1 定理8 ===== -->
+<h2>定理8：Kempe 链游戏</h2>
+
+<div class="thm-box" style="border-left-color:#e53e3e; border-color:#fed7d7; background:#fff5f5;">
+<strong>定理8（5度顶点的 Kempe 链游戏）.</strong>
+$G \setminus v$ 的任意正规四染色 $\varphi$，都可以通过<strong>最多3次</strong> Kempe 交换，
+转换为能够向 $v$ 扩展的染色。
+</div>
+
+<div class="explanation">
+<h4>“能够向 $v$ 扩展”是什么意思</h4>
+<p>如果 $v$ 的5个邻点只使用了不超过3种颜色，
+那么就可以为 $v$ 选择一种未使用的颜色。
+因此，我们的目标就是：<strong>反复进行 Kempe 交换，使边界上使用的颜色数不超过3</strong>。</p>
+</div>
+
+<!-- ===== 情形0 ===== -->
+<h2>情形0：边界上出现不超过3种颜色</h2>
+
+<div class="step">
+<span class="step-number">处理：</span>
+将一个未使用的颜色分配给 $v$。<strong>无需交换</strong>。
+</div>
+
+<p>这是最简单的情形。由于4种颜色中至少有一种未出现在 $N(v)$ 中，
+因此可以直接把该颜色用于 $v$。下面考虑4种颜色全部出现的情形。</p>
+
+<!-- ===== 情形A ===== -->
+<h2>情形A：$\conn \geq 2$（合并交换）</h2>
+
+<p>至少有两种非 $d$ 颜色彼此连通。</p>
+
+<h3>合并交换的概念</h3>
+
+<div class="thm-box definition">
+<strong>定义（合并交换）.</strong>
+对于两种非 $d$ 颜色 $\{x, y\}$，
+如果一种颜色的边界顶点和另一种颜色的边界顶点属于
+$H_{x,y}$ 的<strong>不同连通分量</strong>，
+那么交换其中一个分量上的颜色，
+即可使该顶点的颜色变为另一种颜色，
+并使边界最终只包含不超过3种颜色。
+这种操作称为<strong>合并交换</strong>（merging swap）。
+</div>
+
+<div class="example-block">
+<h4>具体例子：合并交换</h4>
+<p>假设边界颜色序列为 $(d, \gamma, d, \alpha, \beta)$，
+且 $\conn = 2$（$\gamma$ 与 $\alpha$ 连通，$\beta$ 不连通）。考虑非 $d$ 颜色对 $\{\gamma, \beta\}$。</p>
+<p>如果 $v_1$（颜色 $\gamma$）和 $v_4$（颜色 $\beta$）位于 $H_{\gamma,\beta}$ 的不同分量中：</p>
+<ul>
+<li>在包含 $v_1$ 的连通分量上交换 $\gamma \leftrightarrow \beta$</li>
+<li>$v_1$ 从 $\gamma$ 色变为 $\beta$ 色，因此边界变为 $(d, \beta, d, \alpha, \beta)$；重复出现的颜色为 $d$ 和 $\beta$，而 $\gamma$ 色消失，边界只剩3种颜色！</li>
+</ul>
+<p><strong>只需一次交换即可完成。</strong></p>
+</div>
+
+<h3>子情形 $\conn = 3$</h3>
+
+<div class="step">
+<span class="step-number">情形：</span>3种非 $d$ 颜色彼此全部连通。
+根据乘积上界，每个互补颜色对都满足 $(p,q) \in \{(1,2),(2,1)\}$。
+辅助观察1（SO1）表明，至少存在一对非 $d$ 颜色可以进行合并交换。
+<strong>只需一次交换。</strong>
+</div>
+
+<h3>子情形 $\conn = 2$</h3>
+
+<div class="step">
+<span class="step-number">情形：</span>两种颜色连通（$\gamma,\alpha$），一种颜色（$\beta$）不连通。
+由于 $p_{d,\beta} \geq 2$，根据乘积上界可得 $p_{\gamma,\alpha}=1$。
+合并交换的候选为 $\{\gamma,\beta\}$ 和 $\{\alpha,\beta\}$。
+辅助观察1（SO1）表明，其中至少一对可以进行合并交换。
+<strong>只需一次交换。</strong>
+</div>
+
+<!-- ===== 情形B ===== -->
+<h2>情形B：$\conn = 1$，局部连通</h2>
+
+<div class="step">
+<span class="step-number">情形：</span>
+$\gamma$ 是唯一连通颜色，且 $p_{d,\gamma} \geq 2$（局部连通）。
+包含边界对 $(b_1,b_2)$ 的连通分量 $C$ 并不是 $H_{d,\gamma}$ 的全部（即存在内部连通分量）。
+</div>
+
+<h3>操作步骤</h3>
+
+<div class="step">
+<span class="step-number">交换1：</span>
+在连通分量 $C$ 上交换 $d \leftrightarrow \gamma$。
+<ul>
+<li>$b_1,b_2$ 从 $d$ 色变为 $\gamma$ 色</li>
+<li>公共邻点 $v_1$（原来为 $\gamma$ 色）变为 $d$ 色</li>
+<li>新边界为 $(\gamma,d,\gamma,\alpha,\beta)$，重复出现的颜色为 $\gamma$</li>
+</ul>
+</div>
+
+<div class="step">
+<span class="step-number">分析：</span>
+根据 BCT，颜色 $d$ 经由 $v_1$ 连接新的边界对，因此是连通颜色，故 $\conn' \geq 1$。
+辅助观察2（SO2）进一步表明 $\conn' \geq 2$。
+</div>
+
+<div class="step">
+<span class="step-number">交换2：</span>
+由于 $\conn' \geq 2$，可以应用情形A。通过一次合并交换完成处理。
+</div>
+
+<p><strong>总计：最多进行2次交换。</strong></p>
+
+<!-- ===== 情形C ===== -->
+<h2>情形C：$\conn = 1$，全局连通（B4）</h2>
+
+<div class="step">
+<span class="step-number">情形：</span>
+$p_{d,\gamma}=1$（全局连通）。根据定理6，$p_{d,\alpha}=2$。
+$b_1$ 与 $b_2$ 位于 $H_{d,\alpha}$ 的两个不同连通分量中。
+</div>
+
+<h3>操作步骤</h3>
+
+<div class="step">
+<span class="step-number">交换1：</span>
+在包含 $b_1$ 的 $H_{d,\alpha}$ 连通分量上交换 $d \leftrightarrow \alpha$（非连通交换）。
+</div>
+
+<div class="step">
+<span class="step-number">应用推论3：</span>
+根据 B4 非递归定理（定理7）与 BCT，可得：
+<ul>
+<li>$\conn' \geq 1$</li>
+<li>结果不再是 B4</li>
+</ul>
+</div>
+
+<div class="step">
+<span class="step-number">分情况讨论：</span>
+<ul>
+<li><strong>若 $\conn' \geq 2$：</strong>应用情形A，再进行一次合并交换。<strong>总计2次。</strong></li>
+<li><strong>若 $\conn' = 1$：</strong>结果属于局部连通情形（情形B）。
+情形B最多再经过2次交换解决。<strong>总计最多3次。</strong></li>
+</ul>
+</div>
+
+<!-- ===== 全体的まとめ ===== -->
+<h2>情形总体结构</h2>
+
+<div class="figure">
+<svg width="550" height="360" viewBox="0 0 550 360">
+  <!-- 情形0 -->
+  <rect x="10" y="10" width="160" height="40" rx="6" fill="#f0fff4" stroke="#38a169" stroke-width="1.5"/>
+  <text x="90" y="35" text-anchor="middle" font-size="12" fill="#276749" font-weight="bold">情形0：≤3种颜色 → 0次</text>
+  <!-- 情形A -->
+  <rect x="10" y="70" width="200" height="40" rx="6" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.5"/>
+  <text x="110" y="95" text-anchor="middle" font-size="12" fill="#2b6cb0" font-weight="bold">情形A：conn≥2 → 1次</text>
+  <!-- 情形B -->
+  <rect x="10" y="130" width="200" height="55" rx="6" fill="#faf5ff" stroke="#805ad5" stroke-width="1.5"/>
+  <text x="110" y="150" text-anchor="middle" font-size="12" fill="#553c9a" font-weight="bold">情形B：conn=1，局部连通</text>
+  <text x="110" y="170" text-anchor="middle" font-size="11" fill="#4a5568">交换后 conn'≥2 → 情形A</text>
+  <text x="200" y="180" text-anchor="end" font-size="11" fill="#553c9a">→ 2次</text>
+  <!-- 情形C -->
+  <rect x="10" y="210" width="200" height="55" rx="6" fill="#fff5f5" stroke="#e53e3e" stroke-width="1.5"/>
+  <text x="110" y="230" text-anchor="middle" font-size="12" fill="#c53030" font-weight="bold">情形C：B4（conn=1，全局连通）</text>
+  <text x="110" y="252" text-anchor="middle" font-size="11" fill="#4a5568">非连通交换 → 不再为B4</text>
+  <!-- 来自C的箭头 -->
+  <line x1="210" y1="225" x2="300" y2="100" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="275" y="148" font-size="11" fill="#4a5568" transform="rotate(-35 275 148)">conn'≥2</text>
+  <rect x="300" y="80" width="170" height="40" rx="6" fill="#ebf8ff" stroke="#3182ce" stroke-width="1"/>
+  <text x="385" y="105" text-anchor="middle" font-size="11" fill="#2b6cb0">情形A → 再1次，共2次</text>
+
+  <line x1="210" y1="245" x2="300" y2="180" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="275" y="225" font-size="11" fill="#4a5568" transform="rotate(-20 275 225)">conn'=1</text>
+  <rect x="300" y="160" width="230" height="55" rx="6" fill="#faf5ff" stroke="#805ad5" stroke-width="1"/>
+  <text x="415" y="180" text-anchor="middle" font-size="11" fill="#553c9a">情形B（局部连通）→ 再2次，共3次</text>
+  <text x="415" y="198" text-anchor="middle" font-size="10" fill="#4a5568">（不会再次成为B4！定理7）</text>
+
+  <!-- 总结框 -->
+  <rect x="100" y="290" width="350" height="50" rx="8" fill="#fffff0" stroke="#d69e2e" stroke-width="2"/>
+  <text x="275" y="315" text-anchor="middle" font-size="14" fill="#975a16" font-weight="bold">
+    所有情形都能在最多3次 Kempe 交换内解决</text>
+
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4a5568"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+
+<!-- ===== 交换次数表 ===== -->
+<h2>交换次数总结</h2>
+
+<table>
+<tr><th>情形</th><th>条件</th><th>交换次数</th><th>使用的定理</th></tr>
+<tr><td>0</td><td>不超过3种颜色</td><td>0</td><td>—</td></tr>
+<tr><td>A</td><td>$\conn \geq 2$</td><td>1</td><td>乘积上界 + SO1</td></tr>
+<tr><td>B</td><td>$\conn = 1$，局部连通</td><td>$\leq 2$</td><td>BCT + SO2 → 情形A</td></tr>
+<tr><td>C</td><td>B4</td><td>$\leq 3$</td><td>定理7（B4 非递归）→ 情形A 或 B</td></tr>
+</table>
+
+<div class="explanation">
+<h4>为什么3次交换就足够</h4>
+<p>最坏情况是B4：</p>
+<ol>
+<li><strong>第1次：</strong>进行非连通的 $\{d,\alpha\}$-交换 → 消除B4（定理7）</li>
+<li>如果结果为 $\conn'=1$ 且局部连通：</li>
+<li><strong>第2次：</strong>交换连通分量 → 得到 $\conn'\geq2$（SO2）</li>
+<li><strong>第3次：</strong>进行合并交换（情形A）→ 最终只剩不超过3种颜色</li>
+</ol>
+<p>如果 $\conn'\geq2$，则第2次的情形A即可结束，合计只需2次。</p>
+</div>
+
+<div class="takeaway">
+<h3>关键结论</h3>
+<ul>
+<li><strong>定理8</strong>：任意正规四染色都可通过最多3次 Kempe 交换扩展到 $v$。</li>
+<li>情形A（$\conn\geq2$）：一次合并交换即可解决。</li>
+<li>情形B（局部连通）：一次连通分量交换 + 情形A，共需2次。</li>
+<li>情形C（B4）：先通过非连通交换脱离B4，剩余情形按A或B处理，最多共需3次。</li>
+<li>B4不会再次递归回到B4（定理7），这保证了过程的有限终止性。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="12_no_b4_recursion.html">&larr; 上一章：B4非递归</a>
+  <a href="index.html">目录</a>
+  <a href="14_four_color.html">下一章：四色定理 &rarr;</a>
+</div>
+
+</body>
+</html>

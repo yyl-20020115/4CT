@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3章：Kempe 链与交换 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="02_coloring.html">&larr; 上一页</a>
+  <a href="index.html">目录</a>
+  <a href="04_setup.html">下一页 &rarr;</a>
+</div>
+
+<p class="chapter-number">第3章</p>
+<h1>Kempe 链与交换</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>Kempe 子图 $H_{a,b}$ 的定义</li>
+<li>Kempe 链（连通分量）</li>
+<li>Kempe 交换的操作</li>
+<li>交换如何保持正规着色</li>
+<li>连通分量数 $p_{a,b}$ 与圈秩 $L_{a,b}$</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong> 第1章（图）、第2章（正规着色）
+</div>
+
+<!-- ===== 3.1 Kempe 子图 ===== -->
+<h2>Kempe 子图</h2>
+
+<div class="thm-box definition">
+<strong>定义1（Kempe 子图）.</strong>
+给定图 $G$ 的一个正规4着色 $\varphi$ 和两种颜色 $\{a, b\} \subset \{0,1,2,3\}$，
+$\{a,b\}$-<strong>Kempe 子图</strong> $H_{a,b}$ 定义如下：
+<ul style="font-style:normal;">
+<li><strong>顶点集合：</strong> 所有颜色为 $a$ 或 $b$ 的顶点</li>
+<li><strong>边集合：</strong> 原图 $G$ 中一端颜色为 $a$、另一端颜色为 $b$ 的所有边</li>
+</ul>
+$H_{a,b}$ 的连通分量称为 <strong>Kempe 链</strong>（Kempe chain）。
+</div>
+
+<div class="explanation">
+<h4>通俗解释</h4>
+<p>从一个用4种颜色着色的图中，只关注其中两种颜色，例如红色和蓝色。
+保留所有红色和蓝色顶点，只保留连接红色顶点与蓝色顶点的边。
+得到的就是 Kempe 子图 $H_{\text{红},\text{蓝}}$。</p>
+<p>这个图通常会分成多个“部分”，即多个连通分量。
+每个“部分”就是一条 Kempe 链。</p>
+</div>
+
+<div class="example-block">
+<h4>具体例子：小图中的 Kempe 子图</h4>
+<p>下面是一个具有6个顶点的平面图，并给出了一个正规的4着色：</p>
+<div class="figure">
+<svg width="320" height="200" viewBox="0 0 320 200">
+  <!-- Graph edges -->
+  <line x1="60" y1="40" x2="160" y2="40" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="160" y1="40" x2="260" y2="40" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="60" y1="40" x2="60" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="160" y1="40" x2="160" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="260" y1="40" x2="260" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="60" y1="150" x2="160" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="160" y1="150" x2="260" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="60" y1="40" x2="160" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="160" y1="40" x2="260" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <!-- Highlight H_{0,1} edges (red-blue) -->
+  <line x1="60" y1="40" x2="160" y2="40" stroke="#805ad5" stroke-width="3"/>
+  <line x1="60" y1="150" x2="160" y2="150" stroke="#805ad5" stroke-width="3"/>
+  <!-- Vertices: colors 0=red, 1=blue, 2=green, 3=yellow -->
+  <circle cx="60" cy="40" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="160" cy="40" r="14" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="260" cy="40" r="14" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="60" cy="150" r="14" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="160" cy="150" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="260" cy="150" r="14" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <!-- Color numbers -->
+  <text x="60" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="160" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="260" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">2</text>
+  <text x="60" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="160" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="260" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">3</text>
+</svg>
+<div class="figure-caption">一个已进行正规4着色的图。紫色粗线表示 $H_{0,1}$（红—蓝 Kempe 子图）的边。</div>
+</div>
+<p>$H_{0,1}$ 只考察颜色0（红色）和颜色1（蓝色）的顶点：</p>
+<ul>
+<li>顶点：左上（0）、中上（1）、左下（1）、中下（0），共4个</li>
+<li>边：左上（0）—中上（1）和左下（1）—中下（0），共2条（紫色粗线）</li>
+<li>连通分量有 <strong>2个</strong>：{左上, 中上} 和 {左下, 中下}</li>
+</ul>
+<p>因此 $p_{0,1} = 2$（有2条 Kempe 链）。</p>
+</div>
+
+<!-- ===== 3.2 Kempe 交换 ===== -->
+<h2>Kempe 交换</h2>
+
+<div class="thm-box definition">
+<strong>定义（Kempe 交换）.</strong>
+在 $H_{a,b}$ 的一个连通分量（Kempe 链）$C$ 上交换颜色 $a$ 和 $b$，
+所得操作称为 <strong>Kempe 交换</strong>（Kempe swap），即：
+$$\varphi'(v) = \begin{cases}
+b & \text{当 $v \in C$ 且 $\varphi(v) = a$ 时} \\
+a & \text{当 $v \in C$ 且 $\varphi(v) = b$ 时} \\
+\varphi(v) & \text{当 $v \notin C$ 时}
+\end{cases}$$
+</div>
+
+<div class="thm-box">
+<strong>命题（Kempe 交换保持正规着色）.</strong>
+若 $\varphi$ 是正规着色，则 $\varphi'$ 也是正规着色。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明.</span>
+使用反证法。若 $\varphi'$ 不是正规着色，则存在一条边 $\{u,w\}$，
+使得 $\varphi'(u) = \varphi'(w)$。由于 $\varphi$ 是正规的，
+所以 $\varphi(u) \neq \varphi(w)$，并且至少一个顶点的颜色发生了交换。
+<ul>
+<li>$u \in C$, $w \notin C$：$\varphi(u) \in \{a,b\}$，而 $\varphi'(u)$ 仍为 $a$ 或 $b$。
+  $w$ 的颜色没有改变，所以 $\varphi'(w) = \varphi(w) \in \{a,b\}$。
+  因为 $\{u,w\}$ 是一条边，而 $\varphi(u), \varphi(w) \in \{a,b\}$ 且颜色不同，
+  所以 $w$ 是 $H_{a,b}$ 中的顶点，并与 $u$ 相邻——因此 $w$ 也应该属于 $C$，与假设矛盾。</li>
+<li>$u, w \in C$：$C$ 内的每条边上的 $a$ 和 $b$ 都同时交换，因此原本不同的颜色关系得以保持。</li>
+</ul>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>直观理解</h4>
+<p>Kempe 交换是“交换两种颜色”的操作，但只交换一个连通分量中的顶点。
+之所以不会破坏正规着色，是因为：</p>
+<ul>
+<li>在分量的<strong>内部</strong>，红↔蓝同时交换，因此红—蓝边仍保持为红—蓝边。</li>
+<li>在分量的<strong>边界处</strong>，分量内的顶点（红或蓝）可能与分量外的顶点相邻，
+分量外的顶点一定不是红色或蓝色，而是绿色或黄色；交换后红→蓝、蓝→红，
+因此仍然与绿色或黄色不同。</li>
+</ul>
+</div>
+
+<div class="example-block">
+<h4>具体例子：执行 Kempe 交换</h4>
+<p>在上例中，对 $H_{0,1}$ 的第一个分量 {左上, 中上} 进行交换：</p>
+<div class="figure">
+<svg width="600" height="200" viewBox="0 0 600 200">
+  <!-- Before -->
+  <text x="130" y="15" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">交换前</text>
+  <!-- edges -->
+  <line x1="40" y1="40" x2="130" y2="40" stroke="#805ad5" stroke-width="3"/>
+  <line x1="130" y1="40" x2="220" y2="40" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="40" y1="40" x2="40" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="130" y1="40" x2="130" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="220" y1="40" x2="220" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="40" y1="150" x2="130" y2="150" stroke="#805ad5" stroke-width="3"/>
+  <line x1="130" y1="150" x2="220" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="40" y1="40" x2="130" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="130" y1="40" x2="220" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <!-- vertices -->
+  <circle cx="40" cy="40" r="14" fill="#e53e3e" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="130" cy="40" r="14" fill="#3182ce" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="220" cy="40" r="14" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="40" cy="150" r="14" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="130" cy="150" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="220" cy="150" r="14" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="40" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="130" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="220" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">2</text>
+  <text x="40" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="130" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="220" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">3</text>
+
+  <!-- Arrow -->
+  <text x="290" y="100" text-anchor="middle" font-size="28" fill="#805ad5">&rArr;</text>
+  <text x="290" y="120" text-anchor="middle" font-size="11" fill="#805ad5">交换</text>
+
+  <!-- After -->
+  <text x="470" y="15" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">交换后</text>
+  <line x1="380" y1="40" x2="470" y2="40" stroke="#805ad5" stroke-width="3"/>
+  <line x1="470" y1="40" x2="560" y2="40" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="380" y1="40" x2="380" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="470" y1="40" x2="470" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="560" y1="40" x2="560" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="380" y1="150" x2="470" y2="150" stroke="#805ad5" stroke-width="3"/>
+  <line x1="470" y1="150" x2="560" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="380" y1="40" x2="470" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <line x1="470" y1="40" x2="560" y2="150" stroke="#cbd5e0" stroke-width="1.5"/>
+  <!-- swapped vertices (component 1 only) -->
+  <circle cx="380" cy="40" r="14" fill="#3182ce" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="470" cy="40" r="14" fill="#e53e3e" stroke="#805ad5" stroke-width="3"/>
+  <circle cx="560" cy="40" r="14" fill="#38a169" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="380" cy="150" r="14" fill="#3182ce" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="470" cy="150" r="14" fill="#e53e3e" stroke="#2d3748" stroke-width="1.5"/>
+  <circle cx="560" cy="150" r="14" fill="#d69e2e" stroke="#2d3748" stroke-width="1.5"/>
+  <text x="380" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="470" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="560" y="45" text-anchor="middle" font-size="13" fill="white" font-weight="bold">2</text>
+  <text x="380" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">1</text>
+  <text x="470" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">0</text>
+  <text x="560" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="bold">3</text>
+</svg>
+<div class="figure-caption">在左上与中上组成的分量（紫色边框）上交换颜色 0↔1，仍保持正规着色。</div>
+</div>
+<p>交换后，左上的颜色由0变为1，中上的颜色由1变为0。
+左下与中下组成的另一个分量保持不变。
+最终得到的仍是一个正规4着色。</p>
+</div>
+
+<!-- ===== 3.3互补对 ===== -->
+<h2>互补对</h2>
+
+<div class="thm-box definition">
+<strong>定义（互补对）.</strong>
+对于4种颜色 $\{0,1,2,3\}$ 中的两组颜色 $\{a,b\}$ 和 $\{c,d\}$，
+若满足 $\{a,b,c,d\} = \{0,1,2,3\}$，
+则称 $\{a,b\}$ 与 $\{c,d\}$ 为一组<strong>互补对</strong>（complementary pair）。
+</div>
+
+<div class="explanation">
+<h4>只有3组互补对</h4>
+<p>从4种颜色中选出2种共有 $\binom{4}{2} = 6$ 种方式，
+这些方式可以分为3组互补对：</p>
+<table>
+<tr><th>互补对1</th><th>互补对2</th><th>互补对3</th></tr>
+<tr><td>$\{0,1\}$ 与 $\{2,3\}$</td>
+    <td>$\{0,2\}$ 与 $\{1,3\}$</td>
+    <td>$\{0,3\}$ 与 $\{1,2\}$</td></tr>
+</table>
+<p>互补对在证明中起着重要作用。
+$H_{a,b}$ 与 $H_{c,d}$ 不共享相同的顶点（因为颜色集合不重叠），
+但它们的边结构存在深刻联系。</p>
+</div>
+
+<!-- ===== 3.4 连通分量数与圈秩 ===== -->
+<h2>连通分量数与圈秩</h2>
+
+<div class="thm-box definition">
+<strong>定义.</strong>
+对于 Kempe 子图 $H_{a,b}$：
+<ul style="font-style:normal;">
+<li>$p_{a,b}$：$H_{a,b}$ 的连通分量数</li>
+<li>$n_a$：颜色 $a$ 的顶点数，$n_b$：颜色 $b$ 的顶点数</li>
+<li>$E_{a,b}$：$H_{a,b}$ 的边数</li>
+<li>$L_{a,b} = E_{a,b} - (n_a + n_b) + p_{a,b}$：<strong>圈秩</strong>（cycle rank）</li>
+</ul>
+</div>
+
+<div class="explanation">
+<h4>圈秩的含义</h4>
+<p>圈秩用于衡量一个图包含多少个圈：</p>
+<ul>
+<li>$L_{a,b} = 0$ ⇔ $H_{a,b}$ 的每个连通分量都是<strong>树</strong>（不含圈的连通图）</li>
+<li>$L_{a,b} = 1$ ⇔ 恰有一个分量包含1个圈</li>
+<li>一般情况下 $L_{a,b} \geq 0$</li>
+</ul>
+<p>树的性质：具有 $V$ 个顶点的树恰有 $V - 1$ 条边。
+若 $p$ 个分量都是树，则 $E = V - p$，
+于是 $L = E - V + p = 0$。</p>
+</div>
+
+<div class="example-block">
+<h4>具体例子：计算圈秩</h4>
+<p>在前面的例子中计算 $H_{0,1}$：</p>
+<ul>
+<li>$n_0 = 2$（红色顶点数），$n_1 = 2$（蓝色顶点数）</li>
+<li>$E_{0,1} = 2$（红—蓝边数）</li>
+<li>$p_{0,1} = 2$（连通分量数）</li>
+<li>$L_{0,1} = 2 - (2 + 2) + 2 = 0$</li>
+</ul>
+<p>由于 $L = 0$，所以 $H_{0,1}$ 的每个分量都是树；
+在本例中，每个分量都是一条含1条边的“路径”。</p>
+</div>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li>Kempe 子图 $H_{a,b}$：只保留颜色 $a$、$b$ 的顶点以及 $a$—$b$ 边的图。</li>
+<li>Kempe 链：$H_{a,b}$ 的连通分量；在一条链上交换颜色不会破坏正规着色。</li>
+<li>互补对：$\{a,b\}$ 与 $\{c,d\}$ 一起覆盖全部4种颜色，共有3组互补对。</li>
+<li>连通分量数 $p_{a,b}$ 与圈秩 $L_{a,b}$ 能刻画 Kempe 子图的结构。</li>
+<li>$L_{a,b} = 0$ 表示“所有连通分量都是树”。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="02_coloring.html">&larr; 上一页：图着色</a>
+  <a href="index.html">目录</a>
+  <a href="04_setup.html">下一页：次数为5的情形 &rarr;</a>
+</div>
+
+</body>
+</html>

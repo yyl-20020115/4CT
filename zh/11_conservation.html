@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第11章：守恒律 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="10_b4.html">&larr; 上一章</a>
+  <a href="index.html">目录</a>
+  <a href="12_no_b4_recursion.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第11章</p>
+<h1>守恒律</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>肯佩交换过程中保存了哪些量</li>
+<li>引理1（守恒律）的准确表述</li>
+<li>边数与顶点数的守恒</li>
+<li>圈秩与连通分量数之间的关系式</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong> 第3章（肯佩交换）、第5章（圈秩）
+</div>
+
+<!-- ===== 11.1 问题设置 ===== -->
+<h2>为什么需要守恒律</h2>
+
+<p>从 B4 染色中进行不连通的 $\{d,\alpha\}$-交换后，会得到一种新的染色 $\varphi'$。
+我们希望了解这种新染色的结构，例如其连通分量数或圈秩，但直接计算通常非常困难。
+因此，我们寻找一些在交换前后保持不变的量（守恒量），通过间接方式推断交换后染色的结构。</p>
+
+<div class="explanation">
+<h4>物理学类比</h4>
+<p>在物理学中，能量守恒定律非常重要：反应前后能量的总量保持不变。
+类似地，在肯佩交换前后，某些“边与顶点的特定组合”也保持守恒。
+这些守恒量是约束交换后状态的强大工具。</p>
+</div>
+
+<!-- ===== 11.2 引理1 ===== -->
+<h2>引理1：守恒律</h2>
+
+<div class="thm-box lemma">
+<strong>引理1（守恒律）。</strong>
+在一次 $\{d,\alpha\}$-肯佩交换中，对于任意不属于 $\{d,\alpha\}$ 的颜色 $\xi$：
+$$e'_{d,\xi} + e'_{\alpha,\xi} = e_{d,\xi} + e_{\alpha,\xi}$$
+$$n'_d + n'_\alpha = n_d + n_\alpha$$
+其中 $e_{a,b}$ 表示 $H_{a,b}$ 的边数，$n_c$ 表示颜色为 $c$ 的顶点数。
+</div>
+
+<div class="explanation">
+<h4>该引理的含义</h4>
+<p>$\{d,\alpha\}$-交换会沿着链 $C$ 将颜色 $d$ 与 $\alpha$ 相互交换。
+因此，从第三种颜色 $\xi$（例如 $\gamma$ 或 $\beta$）的角度来看：</p>
+<ul>
+<li><strong>边数守恒：</strong>$d$-$\xi$ 边与 $\alpha$-$\xi$ 边的<strong>总数</strong>保持不变</li>
+<li><strong>顶点数守恒：</strong>$d$ 色顶点与 $\alpha$ 色顶点的<strong>总数</strong>保持不变</li>
+</ul>
+<p>单独的 $e_{d,\xi}$ 或 $e_{\alpha,\xi}$ 可以改变，但它们的<strong>和</strong>是不变量。</p>
+</div>
+
+<h3>证明</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+
+<div class="step">
+<span class="step-number">顶点守恒。</span>
+在交换链 $C$ 上，颜色为 $d$ 的顶点变为 $\alpha$，
+而颜色为 $\alpha$ 的顶点变为 $d$。
+不在 $C$ 上的顶点颜色不变。
+因此 $n'_d + n'_\alpha = n_d + n_\alpha$，即 $d$ 和 $\alpha$ 的顶点总数相同。
+</div>
+
+<div class="step">
+<span class="step-number">边数守恒。</span>
+考虑一个颜色为 $\xi$ 的顶点 $u$（由于 $\xi \neq d,\alpha$，所以 $u$ 不属于 $C$）。
+在 $u$ 的邻点中，属于交换链 $C$ 的顶点 $w$ 会发生颜色变化：
+$d \to \alpha$ 或 $\alpha \to d$。
+<ul>
+<li>若原本 $w$ 的颜色为 $d$，则边 $\{u,w\}$ 原属于 $H_{d,\xi}$；
+交换后 $w$ 的颜色变为 $\alpha$，因此该边变为属于 $H_{\alpha,\xi}$。</li>
+<li>若原本 $w$ 的颜色为 $\alpha$，则该边会从 $H_{\alpha,\xi}$ 移动到 $H_{d,\xi}$。</li>
+</ul>
+因此，每条边只是在 $H_{d,\xi}$ 与 $H_{\alpha,\xi}$ 之间移动，
+不会产生新边，也不会消失。
+故 $e'_{d,\xi} + e'_{\alpha,\xi} = e_{d,\xi} + e_{\alpha,\xi}$。
+</div>
+
+<span class="proof-end">$\QED$</span>
+</div>
+
+<!-- ===== 11.3 对圈秩的推论 ===== -->
+<h2>对圈秩的推论</h2>
+
+<p>将守恒律代入圈秩的定义 $L = E - V + p$，得到：</p>
+
+<div class="thm-box">
+<strong>推论（圈秩的守恒性）。</strong>
+$$L'_{d,\xi} + L'_{\alpha,\xi} = L_{d,\xi} + L_{\alpha,\xi} + (p'_{d,\xi} + p'_{\alpha,\xi}) - (p_{d,\xi} + p_{\alpha,\xi})$$
+</div>
+
+<div class="proof-block">
+<span class="proof-title">推导过程。</span>
+由 $L_{d,\xi} = e_{d,\xi} - (n_d + n_\xi) + p_{d,\xi}$ 可得：
+$$L_{d,\xi} + L_{\alpha,\xi} = (e_{d,\xi} + e_{\alpha,\xi}) - (n_d + n_\alpha) - 2n_\xi + (p_{d,\xi} + p_{\alpha,\xi})$$
+交换后同样成立这一等式。
+由于交换前后边数和顶点数的和均保持不变，两式相减即可得到上述公式。
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>如何使用该公式</h4>
+<p>利用圈秩非负，即 $L \geq 0$，可以得到连通分量数之和的下界：</p>
+$$L'_{d,\xi} + L'_{\alpha,\xi} \geq 0$$
+$$\implies p'_{d,\xi} + p'_{\alpha,\xi} \geq p_{d,\xi} + p_{\alpha,\xi} - L_{d,\xi} - L_{\alpha,\xi}$$
+<p>在 B4 染色中，由定理6可知 $L_{d,\beta} = L_{\alpha,\beta} = 0$；
+因此令 $\xi = \beta$，得到：</p>
+$$p'_{d,\beta} + p'_{\alpha,\beta} \geq p_{d,\beta} + p_{\alpha,\beta} = 2 + p_{\alpha,\beta} \geq 3$$
+<p>这一不等式是下一章中证明 B4 不可递归定理的关键。</p>
+</div>
+
+<!-- ===== 11.4 具体例 ===== -->
+<h2>具体例</h2>
+
+<div class="example-block">
+<h4>对 B4 染色进行不连通的 $\{d,\alpha\}$-交换</h4>
+<p>在 B4 的情形中（见定理6），令 $\xi = \beta$ 并应用守恒律：</p>
+
+<table>
+<tr><th></th><th>交换前</th><th>交换后</th><th>守恒量</th></tr>
+<tr><td>$e_{d,\beta} + e_{\alpha,\beta}$</td><td>$e + e'$</td><td>$e'' + e'''$</td>
+    <td>$e + e' = e'' + e'''$ ✓</td></tr>
+<tr><td>$n_d + n_\alpha$</td><td>$n + m$</td><td>$n' + m'$</td>
+    <td>$n + m = n' + m'$ ✓</td></tr>
+<tr><td>$p_{d,\beta} + p_{\alpha,\beta}$</td><td>$2 + p_{\alpha,\beta}$</td>
+    <td>$p'_{d,\beta} + p'_{\alpha,\beta}$</td><td>可能发生变化</td></tr>
+<tr><td>$L_{d,\beta} + L_{\alpha,\beta}$</td><td>$0 + 0 = 0$</td>
+    <td>$L'_{d,\beta} + L'_{\alpha,\beta} \geq 0$</td><td>可能增加</td></tr>
+</table>
+
+<p>边数和顶点数的和保持守恒。圈秩可能增加，但始终非负。
+连通分量数之和满足下界：
+$p'_{d,\beta} + p'_{\alpha,\beta} \geq 2 + p_{\alpha,\beta} \geq 3$。</p>
+</div>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li><strong>引理1：</strong>在 $\{d,\alpha\}$-交换中，对于第三种颜色 $\xi$，其对应边数之和与顶点数之和保持守恒。</li>
+<li>圈秩之和的变化量等于连通分量数之和的变化量。</li>
+<li>利用 $L \geq 0$ 可以得到连通分量数之和的<strong>下界</strong>。</li>
+<li>在 B4 染色中，$L_{d,\beta} = L_{\alpha,\beta} = 0$（定理6），因此
+$p'_{d,\beta} + p'_{\alpha,\beta} \geq 3$。</li>
+<li>这一下界是下一章中证明 B4 不可递归定理的核心。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="10_b4.html">&larr; 上一章：B4 染色的结构</a>
+  <a href="index.html">目录</a>
+  <a href="12_no_b4_recursion.html">下一章：B4 不可递归定理 &rarr;</a>
+</div>
+
+</body>
+</html>

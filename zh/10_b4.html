@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第10章：B4 染色的结构 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="09_consequences.html">&larr; 前一章</a>
+  <a href="index.html">目录</a>
+  <a href="11_conservation.html">下一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第10章</p>
+<h1>B4 染色的结构</h1>
+
+<div class="learning-box">
+<h3>本页内容</h3>
+<ul>
+<li>复习并详细说明什么是 B4 染色</li>
+<li>定理 6：确定 B4 染色中所有连通分量数与圈秩</li>
+<li>解释为什么 B4 是“最困难的情形”</li>
+<li>通过具体例子进行验证</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong>第4章（连通度的定义）、第8～9章（乘积上界及其推论）
+</div>
+
+<!-- ===== 10.1 B4染色的复习 ===== -->
+<h2>B4 染色的复习</h2>
+
+<p>下面复习第4章中引入的概念。</p>
+
+<div class="thm-box definition">
+<strong>定义（B4 染色）.</strong>
+设 $\varphi$ 是近三角剖分 $G \setminus v$ 的正常4染色，若满足以下条件，则称 $\varphi$ 为 <strong>B4 染色</strong>：
+<ol style="font-style:normal;">
+<li>$\conn = 1$（在非 $d$ 颜色中，恰有一种颜色是连通色）</li>
+<li>唯一的连通色 $\gamma$ 是<strong>全域的</strong>（$p_{d,\gamma} = 1$）</li>
+</ol>
+</div>
+
+<div class="explanation">
+<h4>标准设定</h4>
+<p>在 B4 染色中，不失一般性，可以作如下固定：</p>
+<ul>
+<li>$b_1 = v_0$, $b_2 = v_2$：边界顶点对（颜色均为 $d$）</li>
+<li>$v_1$：颜色 $\gamma$（唯一的连通色，它连接 $v_0$ 与 $v_2$）</li>
+<li>$v_3$：颜色 $\alpha$（一种非连通色）</li>
+<li>$v_4$：颜色 $\beta$（另一种非连通色）</li>
+</ul>
+
+<div class="figure">
+<svg width="280" height="260" viewBox="0 0 280 260">
+  <!-- Pentagon -->
+  <polygon points="140,20 260,100 220,230 60,230 20,100"
+           fill="none" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <!-- Edges of the 5-cycle -->
+  <line x1="140" y1="20" x2="260" y2="100" stroke="#4a5568" stroke-width="2"/>
+  <line x1="260" y1="100" x2="220" y2="230" stroke="#4a5568" stroke-width="2"/>
+  <line x1="220" y1="230" x2="60" y2="230" stroke="#4a5568" stroke-width="2"/>
+  <line x1="60" y1="230" x2="20" y2="100" stroke="#4a5568" stroke-width="2"/>
+  <line x1="20" y1="100" x2="140" y2="20" stroke="#4a5568" stroke-width="2"/>
+  <!-- Connecting chain v0-v1-v2 (schematic, through interior) -->
+  <path d="M 20,100 C 80,60 200,60 260,100" stroke="#805ad5" stroke-width="2.5"
+        fill="none" stroke-dasharray="8,4"/>
+  <text x="140" y="55" text-anchor="middle" font-size="11" fill="#805ad5">$H_{d,\gamma}$ 中连通</text>
+  <!-- Vertices -->
+  <circle cx="140" cy="20" r="16" fill="#3182ce"/>
+  <circle cx="260" cy="100" r="16" fill="#e53e3e"/>
+  <circle cx="220" cy="230" r="16" fill="#38a169"/>
+  <circle cx="60" cy="230" r="16" fill="#d69e2e"/>
+  <circle cx="20" cy="100" r="16" fill="#e53e3e"/>
+  <!-- Labels -->
+  <text x="140" y="26" text-anchor="middle" font-size="13" fill="white" font-weight="bold">$\gamma$</text>
+  <text x="260" y="106" text-anchor="middle" font-size="13" fill="white" font-weight="bold">$d$</text>
+  <text x="220" y="236" text-anchor="middle" font-size="13" fill="white" font-weight="bold">$\alpha$</text>
+  <text x="60" y="236" text-anchor="middle" font-size="13" fill="white" font-weight="bold">$\beta$</text>
+  <text x="20" y="106" text-anchor="middle" font-size="13" fill="white" font-weight="bold">$d$</text>
+  <!-- Vertex labels -->
+  <text x="147" y="8" font-size="11" fill="#4a5568">$v_1$</text>
+  <text x="275" y="95" font-size="11" fill="#4a5568">$v_2$</text>
+  <text x="237" y="237" font-size="11" fill="#4a5568">$v_3$</text>
+  <text x="40" y="245" font-size="11" fill="#4a5568">$v_4$</text>
+  <text x="3" y="90" font-size="11" fill="#4a5568">$v_0$</text>
+</svg>
+<div class="figure-caption">B4 染色的结构。$v_0$ 与 $v_2$ 的颜色均为 $d$，并通过 $\gamma$ 在 $H_{d,\gamma}$ 中连通。</div>
+</div>
+</div>
+
+<!-- ===== 10.2 定理6 ===== -->
+<h2>定理6：B4结构定理</h2>
+
+<div class="thm-box">
+<strong>定理6（B4结构定理）.</strong>
+在 B4 染色中，若边界满足
+$v_0 = d,\ v1 = \gamma,\ v_2 = d,\ v_3 = \alpha,\ v_4 = \beta$，
+则：
+$$p_{d,\gamma} = 1, \quad p_{d,\alpha} = 2, \quad p_{d,\beta} = 2$$
+$$p_{\alpha,\gamma} = 1, \quad p_{\gamma,\beta} = 1$$
+$$L_{d,\alpha} = L_{d,\beta} = L_{\alpha,\beta} = 0$$
+</div>
+
+<div class="explanation">
+<h4>定理的意义</h4>
+<p>在 B4 染色中，六个 Kempe 子图的连通分量数几乎已经完全确定。
+这表明：“最困难情形”的结构实际上具有高度的规律性。</p>
+<table>
+<tr><th>颜色对</th><th>$p$</th><th>$L$</th><th>解释</th></tr>
+<tr><td>$\{d,\gamma\}$</td><td>1</td><td>—</td><td>连通（正是B4定义的内容）</td></tr>
+<tr><td>$\{d,\alpha\}$</td><td>2</td><td>0</td><td>恰有2个连通分量，且都是树</td></tr>
+<tr><td>$\{d,\beta\}$</td><td>2</td><td>0</td><td>恰有2个连通分量，且都是树</td></tr>
+<tr><td>$\{\gamma,\beta\}$</td><td>1</td><td>0</td><td>连通，并由于互补性而形成森林</td></tr>
+<tr><td>$\{\alpha,\gamma\}$</td><td>1</td><td>0</td><td>连通，并由于互补性而形成森林</td></tr>
+<tr><td>$\{\alpha,\beta\}$</td><td>—</td><td>0</td><td>森林</td></tr>
+</table>
+</div>
+
+<h3>证明</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明.</span>
+
+<div class="step">
+<span class="step-number">步骤1：$p_{d,\gamma} = 1$.</span>
+由 B4 的定义，$\gamma$ 是全域连通色，因此 $p_{d,\gamma} = 1$。
+</div>
+
+<div class="step">
+<span class="step-number">步骤2：$p_{d,\alpha} = 2$, $p_{\gamma,\beta} = 1$.</span>
+由于 $\alpha$ 是非连通色，$b_1$ 与 $b_2$ 位于 $H_{d,\alpha}$ 的不同连通分量中。
+因此 $p_{d,\alpha} \geq 2$。
+
+<p>$\{d,\alpha\}$ 与 $\{\gamma,\beta\}$ 是互补对。由乘积上界可得：</p>
+$$p_{d,\alpha} \cdot p_{\gamma,\beta} \leq 2$$
+<p>由于 $p_{d,\alpha} \geq 2$，可得 $p_{\gamma,\beta} \leq 1$。又因 $p \geq 1$，故
+$p_{\gamma,\beta} = 1$。进而 $p_{d,\alpha} \leq 2$。结合前面的下界，得到
+$p_{d,\alpha} = 2$。</p>
+</div>
+
+<div class="step">
+<span class="step-number">步骤3：$p_{d,\beta} = 2$, $p_{\alpha,\gamma} = 1$.</span>
+由于 $\beta$ 也是非连通色，因此 $p_{d,\beta} \geq 2$。
+$\{d,\beta\}$ 与 $\{\alpha,\gamma\}$ 是互补对。由乘积上界可得：
+$$p_{d,\beta} \cdot p_{\alpha,\gamma} \leq 2$$
+同理可得 $p_{\alpha,\gamma} = 1$, $p_{d,\beta} = 2$。
+</div>
+
+<div class="step">
+<span class="step-number">步骤4：圈秩。</span>
+应用定理5 (iii)：
+<ul>
+<li>$p_{\gamma,\beta} = 1 \implies L_{d,\alpha} = 0$</li>
+<li>$p_{\alpha,\gamma} = 1 \implies L_{d,\beta} = 0$</li>
+<li>$p_{d,\gamma} = 1 \implies L_{\alpha,\beta} = 0$</li>
+</ul>
+</div>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<!-- ===== 10.3 为什么B4困难 ===== -->
+<h2>为什么 B4 是最困难的情形</h2>
+
+<div class="explanation">
+<h4>Kempe 变换失败的原因</h4>
+<p>1879 年，Kempe 在 B4 情形中犯下了致命错误。
+Kempe 试图同时进行 $\{d,\alpha\}$ 与 $\{d,\beta\}$ 两次颜色交换。
+然而，第一次交换可能破坏第二条 Kempe 链的结构，
+Heawood 于1890年指出了这一错误。</p>
+<p>本证明每次只进行一次交换，并用代数方法追踪交换后的状态。</p>
+</div>
+
+<p>B4 的困难性具体体现在以下几点：</p>
+<ul>
+<li>$\gamma$ 是全域连通色（$p_{d,\gamma} = 1$），因此对 $\{d,\gamma\}$ 的交换会影响整个边界</li>
+<li>$\alpha$ 与 $\beta$ 虽然是非连通色，但 $\{d,\alpha\}$ 的交换可能改变 $\gamma$ 与 $\beta$ 的结构</li>
+<li>如果交换后再次形成 B4 染色，则存在无限循环的危险</li>
+</ul>
+
+<p>在后续章节中，我们将看到守恒律与 B4 不递归定理如何解决这一问题。</p>
+
+<div class="example-block">
+<h4>$p_{d,\alpha} = 2$ 的含义</h4>
+<p>$H_{d,\alpha}$ 恰好分为两个连通分量，
+意味着包含 $b_1$ 的分量与包含 $b_2$ 的分量彼此分离。
+在情形 C 中所进行的“非连通 $\{d,\alpha\}$-交换”，
+只交换包含 $b_1$ 的那个分量，而不触碰包含 $b_2$ 的分量。</p>
+<div class="figure">
+<svg width="300" height="150" viewBox="0 0 300 150">
+  <!-- Component 1 -->
+  <ellipse cx="80" cy="75" rx="70" ry="55" fill="#fee2e2" stroke="#e53e3e" stroke-width="1.5"/>
+  <text x="80" y="25" text-anchor="middle" font-size="12" fill="#c53030">分量1（包含 $b_1$）</text>
+  <circle cx="40" cy="70" r="10" fill="#e53e3e"/><text x="40" y="75" text-anchor="middle" font-size="10" fill="white">$d$</text>
+  <circle cx="80" cy="55" r="10" fill="#38a169"/><text x="80" y="60" text-anchor="middle" font-size="10" fill="white">$\alpha$</text>
+  <circle cx="70" cy="95" r="10" fill="#e53e3e"/><text x="70" y="100" text-anchor="middle" font-size="10" fill="white">$d$</text>
+  <circle cx="115" cy="80" r="10" fill="#38a169"/><text x="115" y="85" text-anchor="middle" font-size="10" fill="white">$\alpha$</text>
+  <line x1="50" y1="68" x2="70" y2="58" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="80" y1="65" x2="74" y2="86" stroke="#4a5568" stroke-width="1.5"/>
+  <line x1="80" y1="92" x2="105" y2="82" stroke="#4a5568" stroke-width="1.5"/>
+  <text x="25" y="72" font-size="10" fill="#c53030">$b_1$</text>
+  <!-- Component 2 -->
+  <ellipse cx="230" cy="75" rx="55" ry="45" fill="#fee2e2" stroke="#e53e3e" stroke-width="1.5"/>
+  <text x="230" y="30" text-anchor="middle" font-size="12" fill="#c53030">分量2（包含 $b_2$）</text>
+  <circle cx="210" cy="70" r="10" fill="#e53e3e"/><text x="210" y="75" text-anchor="middle" font-size="10" fill="white">$d$</text>
+  <circle cx="250" cy="80" r="10" fill="#38a169"/><text x="250" y="85" text-anchor="middle" font-size="10" fill="white">$\alpha$</text>
+  <line x1="220" y1="72" x2="240" y2="78" stroke="#4a5568" stroke-width="1.5"/>
+  <text x="195" y="68" font-size="10" fill="#c53030">$b_2$</text>
+</svg>
+<div class="figure-caption">$H_{d,\alpha}$ 的两个连通分量。进行非连通交换时，只交换分量1。</div>
+</div>
+</div>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li><strong>定理6</strong>：B4 染色的结构可由乘积上界完全确定。</li>
+<li>非连通色 $\alpha$ 与 $\beta$ 的连通分量数分别为 $p = 2$（恰有2个分量）。</li>
+<li>其互补颜色对是连通的（$p = 1$），且构成森林（$L = 0$）。</li>
+<li>B4 是 Kempe 染色证明失败的情形。本证明只逐次进行交换，并代数地追踪变化。</li>
+<li>$p_{d,\alpha} = 2$ 使得“非连通交换”成为可能。</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="09_consequences.html">&larr; 前一章：乘积上界的推论</a>
+  <a href="index.html">目录</a>
+  <a href="11_conservation.html">下一章：守恒律 &rarr;</a>
+</div>
+
+</body>
+</html>

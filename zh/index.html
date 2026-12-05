@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四色定理的证明 — 教育性解说</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<h1>四色定理的证明<br><span style="font-size:0.6em; color:#4a5568;">基于肯佩链和代数结构、不依赖计算机的方法</span></h1>
+
+<p style="text-align:center; color:#718096; font-size:0.95em;">
+面向大学一年级学生的分步解说</p>
+
+<hr style="margin: 1.5em 0;">
+
+<h2 style="border:none; color:#1a1a1a;">关于本网站</h2>
+
+<p>本网站将<strong>四色定理</strong>（即任何平面图都可以用四种颜色进行正常着色）的
+新证明分为14章，以便大学一年级学生也能理解。</p>
+
+<p>各章采用以下结构：</p>
+<ul>
+<li><strong>定理的严格表述</strong> — 数学上准确的结论</li>
+<li><strong>通俗解说</strong> — 直观含义及其成立原因</li>
+<li><strong>具体例子</strong> — 小型图中的计算与图示</li>
+</ul>
+
+<h2 style="border:none; color:#1a1a1a;">证明路线图</h2>
+
+<p>证明大致分为四个部分。</p>
+
+<!-- Part I -->
+<div class="part-header part1">第一部分：基础概念（第1—4章）</div>
+<div class="roadmap">
+  <div class="roadmap-item">
+    <div class="roadmap-number">1</div>
+    <div class="roadmap-content">
+      <a href="01_graph_basics.html">图论基础</a>
+      <div class="desc">图、度数、平面性、欧拉公式、三角剖分</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number">2</div>
+    <div class="roadmap-content">
+      <a href="02_coloring.html">图的着色</a>
+      <div class="desc">正常着色、色数、四色定理的表述、历史</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number">3</div>
+    <div class="roadmap-content">
+      <a href="03_kempe_chains.html">肯佩链与交换</a>
+      <div class="desc">肯佩子图 $H_{a,b}$、连通分支、肯佩交换</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number">4</div>
+    <div class="roadmap-content">
+      <a href="04_setup.html">5度顶点的设定</a>
+      <div class="desc">极小反例、删除顶点、近三角剖分、边界结构</div>
+    </div>
+  </div>
+</div>
+
+<!-- Part II -->
+<div class="part-header part2">第二部分：代数基础（第5—7章）</div>
+<div class="roadmap">
+  <div class="roadmap-item">
+    <div class="roadmap-number part2">5</div>
+    <div class="roadmap-content">
+      <a href="05_cycle_rank.html">圈秩恒等式</a>
+      <div class="desc">定理1（求和恒等式）、定理2（互补对恒等式）、计算示例</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part2">6</div>
+    <div class="roadmap-content">
+      <a href="06_bct.html">边界连通性定理（BCT）</a>
+      <div class="desc">定理3：如果四色出现在边界上，则连通度 $\geq 1$</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part2">7</div>
+    <div class="roadmap-content">
+      <a href="07_jordan.html">若尔当分离引理</a>
+      <div class="desc">定理4：肯佩环分离互补颜色</div>
+    </div>
+  </div>
+</div>
+
+<!-- Part III -->
+<div class="part-header part3">第三部分：B4着色分析（第8—12章）</div>
+<div class="roadmap">
+  <div class="roadmap-item">
+    <div class="roadmap-number part3">8</div>
+    <div class="roadmap-content">
+      <a href="08_product_bound.html">乘积上界</a>
+      <div class="desc">计算引理1：$p_{a,b} \cdot p_{c,d} \leq 2$</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part3">9</div>
+    <div class="roadmap-content">
+      <a href="09_consequences.html">乘积上界的推论</a>
+      <div class="desc">定理5：圈秩与连通分支数的约束</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part3">10</div>
+    <div class="roadmap-content">
+      <a href="10_b4.html">B4着色的结构</a>
+      <div class="desc">定理6：确定B4着色的全部连通分支数</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part3">11</div>
+    <div class="roadmap-content">
+      <a href="11_conservation.html">守恒律</a>
+      <div class="desc">引理1：肯佩交换所保持的不变量</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part3">12</div>
+    <div class="roadmap-content">
+      <a href="12_no_b4_recursion.html">B4不可递归定理</a>
+      <div class="desc">定理7：从B4着色到B4着色的状态转移是不可能的</div>
+    </div>
+  </div>
+</div>
+
+<!-- Part IV -->
+<div class="part-header part4">第四部分：证明的完成（第13—14章）</div>
+<div class="roadmap">
+  <div class="roadmap-item">
+    <div class="roadmap-number part4">13</div>
+    <div class="roadmap-content">
+      <a href="13_kempe_game.html">肯佩链博弈</a>
+      <div class="desc">定理8：至多经过3次交换即可将着色扩展</div>
+    </div>
+  </div>
+  <div class="roadmap-item">
+    <div class="roadmap-number part4">14</div>
+    <div class="roadmap-content">
+      <a href="14_four_color.html">四色定理</a>
+      <div class="desc">定理9：所有平面图都可以进行正常的4着色</div>
+    </div>
+  </div>
+</div>
+
+<hr style="margin: 2em 0;">
+
+<h2 style="border:none; color:#1a1a1a;">证明的依赖关系</h2>
+
+<p>该证明由以下三个层次构成：</p>
+
+<table>
+<tr><th>层次</th><th>依赖的假设</th><th>包含的定理</th></tr>
+<tr><td style="background:#f0fff4;"><strong>第1层</strong></td>
+    <td>无（无条件成立）</td>
+    <td>定理1—4、引理1</td></tr>
+<tr><td style="background:#faf5ff;"><strong>第2层</strong></td>
+    <td>乘积上界</td>
+    <td>定理5—7、推论3</td></tr>
+<tr><td style="background:#fff5f5;"><strong>第3层</strong></td>
+    <td>乘积上界 + SO1 + SO2</td>
+    <td>定理8（肯佩链博弈）、定理9（四色定理）</td></tr>
+</table>
+
+<h2 style="border:none; color:#1a1a1a;">预备知识</h2>
+
+<p>本网站仅要求读者具备以下知识（第1章会进行复习）：</p>
+<ul>
+<li>集合的基本概念（并集、交集、元素）</li>
+<li>自然数的基本不等式</li>
+<li>证明的含义（尤其是反证法）</li>
+</ul>
+<p>不需要线性代数或微积分。</p>
+
+<h2 style="border:none; color:#1a1a1a;">原始论文</h2>
+
+<p>本教育性网站所依据的论文全文如下：</p>
+<ul>
+<li><a href="four_color_theorem_paper.html">A Computer-Free Proof of the Four Color Theorem via Kempe Chains</a>（英文版）</li>
+<li><a href="four_color_theorem_paper_ja.html">ケンペ鎖による四色定理の計算機非依存証明</a>（日文版）</li>
+</ul>
+
+<p style="text-align:center; margin-top:2em;">
+<a href="01_graph_basics.html" style="display:inline-block; padding:10px 30px; background:#3182ce; color:white; border-radius:6px; font-weight:bold;">
+从第1章开始阅读 &rarr;</a></p>
+
+</body>
+</html>

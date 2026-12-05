@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第7章：约当分离引理 — 四色定理的证明</title>
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']],
+         macros: { conn: '\\mathrm{conn}', QED: '\\blacksquare' } },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+
+<div class="nav-header">
+  <a href="06_bct.html">&larr; 前一章</a>
+  <a href="index.html">目录</a>
+  <a href="08_product_bound.html">后一章 &rarr;</a>
+</div>
+
+<p class="chapter-number">第7章</p>
+<h1>约当分离引理</h1>
+
+<div class="learning-box">
+<h3>本页学习内容</h3>
+<ul>
+<li>约当闭曲线定理的内容</li>
+<li>定理4（约当分离引理）：Kempe 闭路分离互补色</li>
+<li>推论2：$p_{c,d} \geq 1 + L_{a,b}$</li>
+<li>闭路为何如此重要</li>
+</ul>
+</div>
+
+<div class="prereq-box">
+<strong>前置知识：</strong>第3章（Kempe 子图、圈秩）；第5章（互补对）
+</div>
+
+<!-- ===== 7.1 约当闭曲线定理 ===== -->
+<h2>约当闭曲线定理</h2>
+
+<p>本章使用的基本事实直观上似乎显而易见，但严格证明却意外地困难，
+因而是一条著名定理。</p>
+
+<div class="thm-box">
+<strong>约当闭曲线定理。</strong>
+平面上的一条简单闭曲线——即自身不相交的闭合曲线——
+将平面恰好分成两个连通区域：<strong>内部</strong>和<strong>外部</strong>。
+</div>
+
+<div class="explanation">
+<h4>通俗解释</h4>
+<p>在平面上画一条闭合曲线（圆、椭圆或不规则形状，但不允许与自身相交），
+平面就会被分成“曲线内部”和“曲线外部”。
+要从内部的一个点到达外部的一个点，必然要穿过曲线。</p>
+<div class="figure">
+<svg width="300" height="200" viewBox="0 0 300 200">
+  <!-- Closed curve -->
+  <path d="M 80,100 C 80,40 220,40 220,100 C 220,160 80,160 80,100 Z"
+        fill="#ebf8ff" stroke="#3182ce" stroke-width="2.5" fill-opacity="0.3"/>
+  <!-- Inside point -->
+  <circle cx="150" cy="100" r="5" fill="#e53e3e"/>
+  <text x="150" y="85" text-anchor="middle" font-size="13" fill="#e53e3e">内部</text>
+  <!-- Outside point -->
+  <circle cx="40" cy="50" r="5" fill="#38a169"/>
+  <text x="40" y="40" text-anchor="middle" font-size="13" fill="#38a169">外部</text>
+  <circle cx="260" cy="170" r="5" fill="#38a169"/>
+  <text x="260" y="190" text-anchor="middle" font-size="13" fill="#38a169">外部</text>
+</svg>
+<div class="figure-caption">闭曲线对平面的分割。红色点位于内部，绿色点位于外部。</div>
+</div>
+</div>
+
+<p>在平面图中，如果 Kempe 子图 $H_{a,b}$ 包含一个<strong>闭路</strong>（环），
+那么该闭路可以视为平面上的一条简单闭曲线。
+根据约当闭曲线定理，这条闭路会把平面分成两个区域。</p>
+
+<!-- ===== 7.2 定理4 ===== -->
+<h2>定理4：约当分离引理</h2>
+
+<div class="thm-box">
+<strong>定理4（约当分离引理）。</strong>
+设 $\{a,b\}$ 与 $\{c,d\}$ 是互补对。
+如果 $H_{a,b}$ 包含闭路，则
+$p_{c,d} \geq 2$。
+</div>
+
+<div class="explanation">
+<h4>定理的含义</h4>
+<p>如果“红—蓝”Kempe 子图中存在闭合回路（闭路），
+那么“绿—黄”Kempe 子图就至少会被分成两部分。</p>
+<p>也就是说：<strong>一组颜色对中存在闭路，另一组互补色对就会被分离。</strong></p>
+</div>
+
+<h3>证明</h3>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+
+<div class="step">
+<span class="step-number">步骤1：闭路的存在。</span>
+假设 $H_{a,b}$ 中存在闭路 $\mathcal{C}$。
+闭路 $\mathcal{C}$ 上的顶点只具有颜色 $a$ 或 $b$。
+</div>
+
+<div class="step">
+<span class="step-number">步骤2：区域的分割。</span>
+在 $G \setminus v$ 的平面嵌入中，$\mathcal{C}$ 是一条简单闭曲线。
+根据约当闭曲线定理，$\mathcal{C}$ 将圆盘分成两个区域：
+$R_{\mathrm{in}}$（内部）和 $R_{\mathrm{out}}$（外部）。
+</div>
+
+<div class="step">
+<span class="step-number">步骤3：两侧都存在 $\{c,d\}$ 顶点。</span>
+由于图来自三角剖分，$\mathcal{C}$ 的每条边都是某个三角形的一条边。
+每个三角形的第三个顶点不在 $\mathcal{C}$ 上，因此其颜色只能是 $c$ 或 $d$。
+闭路内部的三角形和外部的三角形都存在，因此
+$R_{\mathrm{in}}$ 和 $R_{\mathrm{out}}$ 中都存在 $\{c,d\}$ 颜色的顶点。
+</div>
+
+<div class="figure">
+<svg width="340" height="280" viewBox="0 0 340 280">
+  <!-- Cycle in H_{a,b} -->
+  <polygon points="170,30 260,100 240,210 100,210 80,100"
+           fill="#ebf8ff" stroke="#805ad5" stroke-width="3" fill-opacity="0.2"/>
+  <!-- Labels for cycle vertices (alternating a,b colors) -->
+  <circle cx="170" cy="30" r="10" fill="#e53e3e"/>
+  <circle cx="260" cy="100" r="10" fill="#3182ce"/>
+  <circle cx="240" cy="210" r="10" fill="#e53e3e"/>
+  <circle cx="100" cy="210" r="10" fill="#3182ce"/>
+  <circle cx="80" cy="100" r="10" fill="#e53e3e"/>
+  <text x="170" y="17" text-anchor="middle" font-size="12" fill="#e53e3e">$a$</text>
+  <text x="278" y="100" text-anchor="middle" font-size="12" fill="#3182ce">$b$</text>
+  <text x="255" y="222" text-anchor="middle" font-size="12" fill="#e53e3e">$a$</text>
+  <text x="85" y="222" text-anchor="middle" font-size="12" fill="#3182ce">$b$</text>
+  <text x="63" y="100" text-anchor="middle" font-size="12" fill="#e53e3e">$a$</text>
+  <!-- Inner {c,d} vertices -->
+  <circle cx="170" cy="130" r="10" fill="#38a169"/>
+  <circle cx="150" cy="170" r="10" fill="#d69e2e"/>
+  <text x="190" y="128" text-anchor="start" font-size="12" fill="#38a169">$c$</text>
+  <text x="165" y="175" text-anchor="start" font-size="12" fill="#d69e2e">$d$</text>
+  <text x="170" y="90" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">内部</text>
+  <!-- Outer {c,d} vertex -->
+  <circle cx="300" cy="30" r="10" fill="#d69e2e"/>
+  <circle cx="30" cy="250" r="10" fill="#38a169"/>
+  <text x="315" y="25" text-anchor="start" font-size="12" fill="#d69e2e">$d$</text>
+  <text x="10" y="265" text-anchor="start" font-size="12" fill="#38a169">$c$</text>
+  <text x="310" y="220" text-anchor="middle" font-size="14" fill="#4a5568" font-weight="bold">外部</text>
+</svg>
+<div class="figure-caption">$H_{a,b}$ 的闭路（紫色五边形）将 $\{c,d\}$ 顶点分隔到内部和外部。</div>
+</div>
+
+<div class="step">
+<span class="step-number">步骤4：$\{c,d\}$ 路径无法穿过闭路。</span>
+只使用颜色 $c$ 和 $d$ 顶点的 $H_{c,d}$ 路径，
+无法穿过由颜色 $a$ 和 $b$ 顶点组成的闭路 $\mathcal{C}$。
+这是因为 $\{c,d\}$ 与 $\{a,b\}$ 没有公共颜色。
+</div>
+
+<div class="step">
+<span class="step-number">步骤5：结论。</span>
+内部的 $\{c,d\}$ 顶点与外部的 $\{c,d\}$ 顶点无法在 $H_{c,d}$ 中以路径相连。
+因此 $H_{c,d}$ 至少具有两个连通分量，于是
+$p_{c,d} \geq 2$。
+<span class="proof-end">$\QED$</span>
+</div>
+</div>
+
+<div class="explanation">
+<h4>证明的关键点</h4>
+<p>该证明的核心是“颜色互斥性”：</p>
+<ul>
+<li>$\{a,b\}$ 闭路上的顶点只能具有颜色 $a$ 或 $b$</li>
+<li>$\{c,d\}$ 路径上的顶点只能具有颜色 $c$ 或 $d$</li>
+<li>$\{c,d\} \cap \{a,b\} = \emptyset$（互补对的定义）</li>
+<li>因此 $\{c,d\}$ 路径不能经过 $\{a,b\}$ 闭路上的顶点，也不能穿越该闭路</li>
+</ul>
+</div>
+
+<!-- ===== 7.3 推论2 ===== -->
+<h2>推论2</h2>
+
+<div class="thm-box corollary">
+<strong>推论2。</strong>
+对于互补对 $\{a,b\}$ 和 $\{c,d\}$，
+$$p_{c,d} \geq 1 + L_{a,b}$$
+特别地，如果 $p_{c,d} = 1$，那么 $L_{a,b} = 0$。
+</div>
+
+<div class="proof-block">
+<span class="proof-title">证明。</span>
+设 $H_{a,b}$ 的圈秩为 $L_{a,b}$，则 $H_{a,b}$ 至少包含
+$L_{a,b}$ 条独立闭路。
+根据定理4的论证，每条闭路都会使 $H_{c,d}$ 至少增加一个连通分量，
+因此
+$p_{c,d} \geq 1 + L_{a,b}$。
+
+<p>取其逆否命题可得：若 $p_{c,d} = 1$，即 $H_{c,d}$ 连通，
+则 $L_{a,b} = 0$，即 $H_{a,b}$ 不包含闭路，因而它的每个连通分量都是树。</p>
+<span class="proof-end">$\QED$</span>
+</div>
+
+<div class="explanation">
+<h4>通俗解释</h4>
+<p>推论2是定理4的定量强化：</p>
+<ul>
+<li>$H_{a,b}$ 中有1条闭路 → $p_{c,d} \geq 2$（互补图至少分成2个部分）</li>
+<li>$H_{a,b}$ 中有2条独立闭路 → $p_{c,d} \geq 3$（至少分成3个部分）</li>
+<li>一般地，若存在 $L$ 条闭路，则 $p_{c,d} \geq 1 + L$</li>
+</ul>
+<p><strong>逆否命题</strong>尤其有用：如果互补的一对颜色形成连通图（$p = 1$），
+那么另一组颜色只能形成“森林”（不存在闭路）。</p>
+</div>
+
+<!-- ===== 7.4 具体例 ===== -->
+<h2>具体例</h2>
+
+<div class="example-block">
+<h4>例1：全部都是树的情形</h4>
+<p>回忆第5章中的近三角剖分例子：
+$v_0=0, v_1=1, v_2=0, v_3=2, v_4=3$，
+内部边为 $v_0$-$v_2$ 和 $v_0$-$v_3$。</p>
+<p>在这个例子中，所有圈秩都为0。
+因此所有 Kempe 子图都是树（不含闭路）。
+推论2给出 $p_{c,d} \geq 1 + 0 = 1$，但这是显然成立的，
+因为连通分量数总是至少为1。</p>
+</div>
+
+<div class="example-block">
+<h4>例2：存在闭路的情形</h4>
+<p>考虑一个稍大的图。
+假设 $H_{0,1}$ 包含一个4顶点闭路：
+顶点 $u_1(0), u_2(1), u_3(0), u_4(1)$
+构成闭路
+$u_1$-$u_2$-$u_3$-$u_4$-$u_1$。</p>
+<p>此时：</p>
+<ul>
+<li>$L_{0,1} \geq 1$（至少存在1条闭路）</li>
+<li>由推论2可得 $p_{2,3} \geq 2$（即 $H_{2,3}$ 至少有2个连通分量）</li>
+<li>如果闭路内部存在颜色2的顶点，而闭路外部存在颜色3的顶点，
+那么这两个顶点无法在 $H_{2,3}$ 中相连</li>
+</ul>
+</div>
+
+<!-- ===== 7.5 本章在证明中的位置 ===== -->
+<h2>在整个证明中的作用</h2>
+
+<p>约当分离引理对 Kempe 子图的结构施加了<strong>几何约束</strong>：</p>
+
+<ul>
+<li>若一组颜色对具有“复杂”结构（存在闭路），互补的另一组颜色对就会被“分割”</li>
+<li>由此可知：若一个颜色对的分量数较小（接近连通），
+那么其互补颜色对的圈秩就较小（接近树）</li>
+<li>下一章将引入<strong>乘积上界</strong> $p \cdot q \leq 2$；
+二者结合可对所有颜色对的结构施加强约束</li>
+</ul>
+
+<div class="takeaway">
+<h3>要点</h3>
+<ul>
+<li><strong>定理4</strong>：若 $H_{a,b}$ 中存在闭路，则 $p_{c,d} \geq 2$（互补颜色对被分离）</li>
+<li>核心原理：闭路将平面分成两个区域，而互补颜色顶点无法穿越该闭路</li>
+<li><strong>推论2</strong>：$p_{c,d} \geq 1 + L_{a,b}$（闭路越多，分离程度越大）</li>
+<li>逆否命题：$p_{c,d} = 1$ ⇒ $L_{a,b} = 0$（互补图连通，则该图为森林）</li>
+<li>该引理无条件成立，不需要乘积上界</li>
+</ul>
+</div>
+
+<div class="nav-footer">
+  <a href="06_bct.html">&larr; 前一章：BCT</a>
+  <a href="index.html">目录</a>
+  <a href="08_product_bound.html">后一章：乘积上界 &rarr;</a>
+</div>
+
+</body>
+</html>
