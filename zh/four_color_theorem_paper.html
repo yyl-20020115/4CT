@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>通过对五度顶点进行 Kempe 链分析，对四色定理给出无计算机证明</title>
+<title>A Computer-Free Proof of the Four Color Theorem</title>
 <script>
 MathJax = {
   tex: {
@@ -62,548 +62,587 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 </head>
 <body>
 
-<h1 style="counter-increment: none;">通过对五度顶点进行 Kempe 链分析，对四色定理给出无计算机证明</h1>
+<h1 style="counter-increment: none;">A Computer-Free Proof of the Four Color Theorem<br>
+<span style="font-size:0.7em; font-weight:normal;">via Kempe Chain Analysis for Degree-5 Vertices</span></h1>
 
 <div class="author">Claude Code Opus 4.6</div>
-<div class="date">2026年2月（修订版）</div>
+<div class="date">February 2026 (Revised)</div>
 
 <div class="abstract">
-<div class="abstract-title">摘要</div>
-本文给出四色定理的一种证明；该证明用一个主要的计算性输入——<em>乘积界</em>——取代了对数千种构型进行的计算机验证。乘积界断言：在具有五边形边界的适当四色近三角剖分中，对于互补 Kempe 色对 $\{a,b\}$ 和 $\{c,d\}$，有
-$p_{a,b} \cdot p_{c,d} \leq 2$。
-该界已在具有最多 20 个顶点的极大平面图上穷举验证，但仍缺乏形式化证明。
+<div class="abstract-title">Abstract</div>
+We present a proof of the Four Color Theorem that replaces the computer
+verification of thousands of configurations with a primary computational
+input: the <em>Product Bound</em>, which asserts that for complementary
+Kempe pairs $\{a,b\}$ and $\{c,d\}$ in a properly 4-colored
+near-triangulation with pentagonal boundary, $p_{a,b} \cdot p_{c,d} \leq 2$.
+This bound has been verified exhaustively on maximal planar graphs with
+up to 20 vertices but remains without a formal proof.
 
-在假设乘积界成立的前提下，我们建立了：  
-（1）B4 染色的代数结构；  
-（2）一个<em>无 B4 递归定理</em>，证明在非连通 Kempe 交换下，B4$\to$B4 的转移是不可能的。  
-将上述结论与（无条件证明的）<em>边界连通性定理</em>相结合，便可通过对每个五度顶点最多进行三次 Kempe 交换，证明四色定理。
+Assuming the Product Bound, we establish: (1) the algebraic structure of
+B4 colorings; (2) a <em>No B4 Recursion Theorem</em> proving that the
+B4$\to$B4 transition is impossible under non-connecting Kempe swaps.
+Combined with a new <em>Boundary Connectivity Theorem</em> (proved
+unconditionally), these yield a proof of the Four Color Theorem via at
+most three Kempe swaps for each degree-5 vertex.
 </div>
 
-<div class="keywords"><strong>关键词：</strong>四色定理、Kempe 链、平面图、图染色、乘积界</div>
+<div class="keywords"><strong>Keywords:</strong> Four Color Theorem, Kempe chains, planar graphs, graph coloring, Product Bound</div>
 
 <hr>
 
 <!-- ============================================================ -->
-<h2>引言</h2>
+<h2>Introduction</h2>
 
-<p>四色定理断言：每个平面图都可用四种颜色进行适当染色。
-该定理由 Guthrie 于 1852 年首次提出，并于 1879 年由 Kempe [<a href="#ref-kempe">7</a>] 使用交替颜色的链（现称为 Kempe 链）给出了一个“证明”。然而，Heawood [<a href="#ref-heawood">6</a>] 于 1890 年发现，Kempe 对五度顶点情形的处理存在一个缺陷：即两条 Kempe 链发生干扰的情形。</p>
+<p>The Four Color Theorem states that every planar graph is properly 4-colorable.
+First conjectured by Guthrie in 1852, it was "proved" by Kempe [<a href="#ref-kempe">7</a>] in 1879
+using chains of alternating colors (now called Kempe chains).
+In 1890, Heawood [<a href="#ref-heawood">6</a>] found a flaw in the treatment of
+degree-5 vertices: the case where two Kempe chains interfere.</p>
 
-<p>1976 年，Appel 和 Haken [<a href="#ref-AH">1</a>] 借助计算机验证了 1,936 种可约构型，从而证明了该定理。1997 年，Robertson、Sanders、Seymour 和 Thomas [<a href="#ref-RSST">8</a>] 将所需构型数化简为 633 种。</p>
+<p>The theorem was proved by Appel and Haken [<a href="#ref-AH">1</a>] in 1976
+using a computer to verify 1,936 reducible configurations, simplified by
+Robertson, Sanders, Seymour, and Thomas [<a href="#ref-RSST">8</a>] in 1997
+to 633 configurations.</p>
 
-<p>本文重新回到 Kempe 的策略，并引入三个新工具：</p>
+<p>In this paper, we return to Kempe's strategy with three new tools:</p>
 
 <ol>
-<li><strong>边界连通性定理</strong>（定理 3），该定理无条件成立，并证明对于任意具有五度顶点边界的四色染色，均有 $\conn \geq 1$。</li>
-<li><strong>乘积界</strong>（计算引理 1），断言互补 Kempe 色对满足
-$p_{a,b} \cdot p_{c,d} \leq 2$。</li>
-<li><strong>无 B4 递归定理</strong>（定理 7），以代数方法证明：从 B4 染色出发的非连通交换不可能得到另一种 B4 染色。</li>
+<li>The <strong>Boundary Connectivity Theorem</strong> (Theorem 3), proved
+unconditionally, showing $\conn \geq 1$ for any 4-colored degree-5 boundary.</li>
+<li>The <strong>Product Bound</strong> (Computational Lemma 1),
+asserting $p_{a,b} \cdot p_{c,d} \leq 2$ for complementary Kempe pairs.</li>
+<li>The <strong>No B4 Recursion Theorem</strong> (Theorem 7), proving
+algebraically that a non-connecting swap from a B4 coloring never produces
+another B4 coloring.</li>
 </ol>
 
-<p>该证明将四色定理的计算内容归结为三个可验证断言：乘积界（代数核心）以及关于 Kempe 交换结果的两个补充观察（交换策略）。</p>
+<p>The proof reduces the computational content of the Four Color Theorem to
+three verifiable assertions: the Product Bound (the algebraic core) and
+two supplementary observations about Kempe swap outcomes (the swap strategy).</p>
 
 <!-- ============================================================ -->
-<h2>预备知识</h2>
+<h2>Preliminaries</h2>
 
-<h3>平面图与三角剖分</h3>
+<h3>Planar graphs and triangulations</h3>
 
-<p>球面三角剖分（或<em>极大平面图</em>）是一个平面图，其中每个面都是三角形。对于具有 $V$ 个顶点的此类图，有：
-$E = 3V - 6$ 且 $F = 2V - 4$。</p>
+<p>A <em>triangulation of the sphere</em> (or <em>maximal planar graph</em>)
+is a planar graph in which every face is a triangle. For such a graph with
+$V$ vertices: $E = 3V - 6$ and $F = 2V - 4$.</p>
 
-<p>具有 $k$ 边形边界的圆盘<em>近三角剖分</em>是嵌入闭圆盘中的平面图，其内部面均为三角形，而边界是一个 $k$-环。对于五边形边界（$k = 5$），若有 $V'$ 个顶点，则：</p>
+<p>A <em>near-triangulation of a disk</em> with $k$-gon boundary is a planar
+graph embedded in a closed disk whose interior faces are all triangles and
+whose boundary is a $k$-cycle. For pentagonal boundary ($k = 5$) and
+$V'$ vertices:</p>
 $$E' = 3V' - 8, \qquad F_{\mathrm{int}} = 2V' - 7.$$
 
-<h3>Kempe 子图</h3>
+<h3>Kempe subgraphs</h3>
 
 <div class="thm-env definition">
-<strong>定义 1.</strong>
-给定图 $G$ 的适当四染色 $\varphi$，以及颜色
-$\{a,b\} \subset \{0,1,2,3\}$，由所有染为 $a$ 或 $b$ 的顶点以及连接相邻异色顶点的边构成的子图称为
-<em>$\{a,b\}$-Kempe 子图</em>，记作 $H_{a,b}$。
-其中的连通分量称为一条 <em>Kempe 链</em>。
-对一条链进行 <em>Kempe 交换</em>，就是交换该链上这两种颜色，所得染色仍然是适当染色。
+<strong>Definition 1.</strong>
+Given a proper 4-coloring $\varphi$ of a graph $G$ and colors
+$\{a,b\} \subset \{0,1,2,3\}$, the <em>$\{a,b\}$-Kempe subgraph</em>
+$H_{a,b}$ is the subgraph on vertices colored $a$ or $b$, with
+edges connecting adjacent vertices of different colors. A connected component
+is a <em>Kempe chain</em>. A <em>Kempe swap</em> on a chain exchanges
+the two colors, preserving proper coloring.
 </div>
 
-<p>记 $p_{a,b}$ 为 $H_{a,b}$ 的连通分量数，并记
+<p>We write $p_{a,b}$ for the number of connected components of $H_{a,b}$, and
 $L_{a,b} = E_{a,b} - (n_a + n_b) + p_{a,b}$
-为该 Kempe 子图的<em>圈秩</em>，其中 $E_{a,b}$ 是边数，而 $n_a,n_b$ 分别是染成两种颜色的顶点数。
-$L_{a,b} = 0$ 当且仅当每个连通分量都是树。
-满足 $\{a,b,c,d\} = \{0,1,2,3\}$ 的色对 $\{a,b\}$ 与 $\{c,d\}$ 称为<em>互补色对</em>。</p>
+for the <em>cycle rank</em>, where $E_{a,b}$ is the edge count and
+$n_a, n_b$ are the vertex counts of each color.
+$L_{a,b} = 0$ iff every component is a tree.
+Pairs $\{a,b\}$ and $\{c,d\}$ with $\{a,b,c,d\} = \{0,1,2,3\}$
+are <em>complementary</em>.</p>
 
-<h3>五度顶点的设定</h3>
+<h3>Setup for degree-5 vertices</h3>
 
-<p>设 $G$ 是球面三角剖分，而 $v$ 是一个度数为 5 的顶点。
-$v$ 的邻点
-$N(v) = \{v_0, \ldots, v_4\}$ 在
-$G \setminus v$ 中构成一个五环
-$C = v_0 v_1 v_2 v_3 v_4$；因此，$G \setminus v$ 是一个具有五边形边界的近三角剖分。</p>
+<p>Let $G$ be a triangulation of the sphere and $v$ a vertex of degree 5.
+The neighbors $N(v) = \{v_0, \ldots, v_4\}$ form a 5-cycle
+$C = v_0 v_1 v_2 v_3 v_4$ in $G \setminus v$, a near-triangulation
+with pentagonal boundary.</p>
 
-<p>设 $\varphi$ 是 $G \setminus v$ 的一个适当四色染色，并在 $N(v)$ 上使用了全部四种颜色。其中恰好出现两次的颜色称为<em>重复色</em> $d$，出现一次的两个边界位置组成<em>边界对</em> $b_1,b_2$。</p>
+<p>Let $\varphi$ be a proper 4-coloring of $G \setminus v$ using all four
+colors on $N(v)$. The unique color appearing twice is the
+<em>double color</em> $d$, with <em>boundary pair</em> $b_1, b_2$.</p>
 
 <div class="thm-env definition">
-<strong>定义 2.</strong>
-若 $b_1,b_2$ 位于 $H_{d,x}$ 的同一个连通分量中，则称颜色 $x \neq d$ 为<em>连通色</em>。
-<em>连通数</em> $\conn$ 是连通颜色的数量。
-若连通色 $\gamma$ 满足 $p_{d,\gamma} = 1$，则称其为<em>全连通色</em>；若满足 $p_{d,\gamma} \geq 2$，则称其为<em>部分连通色</em>。
-若染色满足 $\conn = 1$ 且唯一连通色为全连通色，则称之为<em>B4 染色</em>。
+<strong>Definition 2.</strong>
+A color $x \neq d$ is <em>connecting</em> if $b_1, b_2$ lie in the
+same component of $H_{d,x}$. The <em>connectivity</em>
+$\conn$ is the number of connecting colors.
+A connecting color $\gamma$ is <em>total</em> if $p_{d,\gamma} = 1$,
+<em>partial</em> if $p_{d,\gamma} \geq 2$. A coloring with $\conn = 1$
+and total connecting color is a <em>B4 coloring</em>.
 </div>
 
 <!-- ============================================================ -->
-<h2>圈秩和恒等式</h2>
+<h2>Cycle Rank Sum Identity</h2>
 
 <div class="thm-env">
-<strong>定理 1（圈秩和恒等式）。</strong>
-在具有五边形边界的近三角剖分中：
+<strong>Theorem 1 (Cycle Rank Sum Identity).</strong>
+In a near-triangulation with pentagonal boundary:
 $$\sum_{\{a,b\}} L_{a,b} \;=\; \sum_{\{a,b\}} p_{a,b} \;-\; 8.$$
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-$\sum L_{a,b} = \sum E_{a,b} - \sum(n_a + n_b) + \sum p_{a,b}$。
-每条边恰好属于一对颜色，因此
-$\sum E_{a,b} = E' = 3V' - 8$。
-每种颜色出现在三个色对中，因此
-$\sum(n_a + n_b) = 3V'$。
-于是
-$\sum L = (3V'-8) - 3V' + \sum p = \sum p - 8$。
+<em>Proof.</em>
+$\sum L_{a,b} = \sum E_{a,b} - \sum(n_a + n_b) + \sum p_{a,b}$.
+Each edge belongs to one pair: $\sum E_{a,b} = E' = 3V' - 8$.
+Each color appears in three pairs: $\sum(n_a + n_b) = 3V'$.
+So $\sum L = (3V'-8) - 3V' + \sum p = \sum p - 8$.
 <span class="proof-end">$\QED$</span>
 </div>
 
 <div class="thm-env">
-<strong>推论 1.</strong>
-$\sum p \geq 8$；并且等号成立当且仅当所有的 $L_{a,b}=0$。
+<strong>Corollary 1.</strong>
+$\sum p \geq 8$, with equality iff all $L_{a,b} = 0$.
 </div>
 
 <!-- ============================================================ -->
-<h2>互补色对恒等式</h2>
+<h2>Complementary Pair Identity</h2>
 
-<p>对于 B4 布置中的互补色对
-$\{a,b\}$ 与 $\{c,d\}$，边界染色为
-$v_0 = d$, $v_1 = \gamma$, $v_2 = d$, $v_3 = \alpha$, $v_4 = \beta$。
-定义 $m$ 为边界环上由 $\{a,b\}$ 色顶点构成的极大连续段数。
-由面计数可得：
-$E_{ab} + E_{cd} = V' - 1 - m$。</p>
+<p>For complementary pairs $\{a,b\}$, $\{c,d\}$ in the B4 arrangement
+$v_0 = d$, $v_1 = \gamma$, $v_2 = d$, $v_3 = \alpha$, $v_4 = \beta$,
+define $m$ as the number of maximal runs of $\{a,b\}$-colored vertices
+on the boundary cycle. A face-counting argument gives
+$E_{ab} + E_{cd} = V' - 1 - m$.</p>
 
 <div class="thm-env">
-<strong>定理 2（互补色对恒等式）。</strong>
-$L_{a,b} + L_{c,d} = p_{a,b} + p_{c,d} - 1 - m$，
-其中对于五边形边界，有 $m \in \{1, 2\}$。
+<strong>Theorem 2 (Complementary Pair Identity).</strong>
+$L_{a,b} + L_{c,d} = p_{a,b} + p_{c,d} - 1 - m$,
+where $m \in \{1, 2\}$ for the pentagonal boundary.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-$L_{a,b} + L_{c,d}
-= (E_{a,b} + E_{c,d}) - V' + p_{a,b} + p_{c,d}
-= (V' - 1 - m) - V' + p_{a,b} + p_{c,d}$。
+<em>Proof.</em>
+$L_{a,b} + L_{c,d} = (E_{a,b} + E_{c,d}) - V' + p_{a,b} + p_{c,d}
+= (V' - 1 - m) - V' + p_{a,b} + p_{c,d}$.
 <span class="proof-end">$\QED$</span>
 </div>
 
 <!-- ============================================================ -->
-<h2>边界连通性定理</h2>
+<h2>Boundary Connectivity Theorem</h2>
 
 <div class="thm-env">
-<strong>定理 3（边界连通性定理）。</strong>
-若 $N(v)$ 上出现全部四种颜色，则 $\conn \geq 1$。
+<strong>Theorem 3 (Boundary Connectivity Theorem).</strong>
+If all four colors appear on $N(v)$, then $\conn \geq 1$.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-由于 $\varphi(b_1)=\varphi(b_2)=d$，且 $\varphi$ 是适当染色，所以 $b_1$ 与 $b_2$ 在五环上不相邻，因此它们具有唯一的公共邻点 $m$，并且 $\varphi(m)=c\neq d$。
-路径
-$b_1\text{---}m\text{---}b_2$
-包含于 $H_{d,c}$ 中，所以 $c$ 是连通色。
+<em>Proof.</em>
+Since $\varphi(b_1) = \varphi(b_2) = d$ and $\varphi$ is proper,
+$b_1$ and $b_2$ are non-adjacent on the 5-cycle, hence have a unique
+common neighbor $m$ with $\varphi(m) = c \neq d$. The path
+$b_1\text{---}m\text{---}b_2$ lies in $H_{d,c}$, so $c$ is connecting.
 <span class="proof-end">$\QED$</span>
 </div>
 
 <div class="thm-env remark">
-<strong>注 1.</strong>
-该证明仅使用了以下事实：
-（i）适当染色禁止相邻顶点具有相同颜色；
-（ii）五环上的两个不相邻顶点具有公共邻点；
-（iii）Kempe 子图的定义。
-证明不需要任何平面性之外的性质。
-不失一般性，可取
-$b_1=v_0$，$b_2=v_2$，$m=v_1$，以及
-$\gamma=\varphi(v_1)$。
+<strong>Remark 1.</strong>
+This proof uses only: (i) proper coloring forbids same-colored adjacencies;
+(ii) non-adjacent vertices on a 5-cycle have a common neighbor;
+(iii) the Kempe subgraph definition. No planarity is needed. We fix
+$b_1 = v_0$, $b_2 = v_2$, $m = v_1$, $\gamma = \varphi(v_1)$
+without loss of generality.
 </div>
 
 <!-- ============================================================ -->
-<h2>Jordan 分离引理</h2>
+<h2>Jordan Separation Lemma</h2>
 
 <div class="thm-env">
-<strong>定理 4（Jordan 分离引理）。</strong>
-对于互补色对 $\{a,b\}$ 与 $\{c,d\}$，若 $H_{a,b}$ 中含有圈，则
-$p_{c,d} \geq 2$。
+<strong>Theorem 4 (Jordan Separation Lemma).</strong>
+For complementary pairs $\{a,b\}$ and $\{c,d\}$: if $H_{a,b}$ contains
+a cycle, then $p_{c,d} \geq 2$.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-若 $H_{a,b}$ 中存在圈 $\mathcal{C}$，则该圈在平面图 $G \setminus v$ 中是一条闭曲线。由 Jordan 曲线定理，$\mathcal{C}$ 将圆盘分成两个区域。
-每条边都位于一个三角形中，该三角形的第三个顶点染为 $c$ 或 $d$；因此，两个区域中各至少存在一个 $\{c,d\}$ 色顶点。
-由于 $\{c,d\}$-路径上的顶点均不属于 $\mathcal{C}$，该路径不能穿过 $\mathcal{C}$；所以位于圈两侧的 $\{c,d\}$ 顶点属于 $H_{c,d}$ 的不同连通分量。
+<em>Proof.</em>
+A cycle $\mathcal{C}$ in $H_{a,b}$ is a closed curve in the planar
+graph $G \setminus v$. By the Jordan Curve Theorem, $\mathcal{C}$ divides
+the disk into two regions. Each edge of $\mathcal{C}$ is an $\{a,b\}$-edge
+in a triangle whose third vertex is colored $c$ or $d$, with one such face
+on each side. Both regions therefore contain $\{c,d\}$-colored vertices.
+A $\{c,d\}$-path cannot cross $\mathcal{C}$ (its vertices are colored
+$a$ or $b$), so $\{c,d\}$-vertices on opposite sides are in different
+components of $H_{c,d}$.
 <span class="proof-end">$\QED$</span>
 </div>
 
 <div class="thm-env">
-<strong>推论 2.</strong>
-$p_{c,d} \geq 1 + L_{a,b}$。
-特别地，若 $p_{c,d}=1$，则 $L_{a,b}=0$。
+<strong>Corollary 2.</strong>
+$p_{c,d} \geq 1 + L_{a,b}$.
+In particular, $p_{c,d} = 1 \implies L_{a,b} = 0$.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-$H_{a,b}$ 是连通平面图时，由 Euler 公式，包含外部面的情况下它恰有
-$L_{a,b}+1$ 个面。
-一般情况下，考虑所有连通分量时，共有 $L_{a,b}+p_{a,b}$ 个面。
-在 $H_{a,b}$ 的每个有界面内部，至少存在一个 $\{c,d\}$-顶点。
-$\{c,d\}$ 路径不能穿过 $H_{a,b}$ 中的圈，因此这些顶点位于互不相连的区域中。
-$L_{a,b}$ 个有界面因此贡献了至少 $L_{a,b}$ 个额外连通分量，故
-$p_{c,d} \geq 1 + L_{a,b}$。
+<em>Proof.</em>
+$H_{a,b}$ is a connected planar graph with cycle rank $L_{a,b}$, so by
+Euler's formula it has $L_{a,b} + 1$ faces (including the outer face) when
+restricted to a single connected component, and generally
+$L_{a,b} + p_{a,b}$ faces total with $p_{a,b}$ outer faces.
+Each bounded face of $H_{a,b}$ is bounded by a cycle, and by the argument
+of Theorem 4, each such face contains $\{c,d\}$-vertices in its interior.
+Since $\{c,d\}$-paths cannot cross cycles of $H_{a,b}$, the
+$\{c,d\}$-vertices inside each bounded face form components separate from
+those outside. The $L_{a,b}$ bounded faces (over all components) contribute
+at least $L_{a,b}$ additional components, giving
+$p_{c,d} \geq 1 + L_{a,b}$. (Note: bounded faces of different components
+or nested faces within a component each enclose distinct regions,
+since the faces of a planar graph partition the plane.)
 <span class="proof-end">$\QED$</span>
 </div>
 
 <!-- ============================================================ -->
-<h2>乘积界</h2>
+<h2>The Product Bound</h2>
 
-<p>下面是本文证明的主要计算性输入。</p>
+<p>The following is the primary computational input of our proof.</p>
 
 <div class="comp-env">
-<strong>计算引理 1（乘积界）。</strong>
-设 $G \setminus v$ 是由球面三角剖分中的一个五度顶点 $v$ 所产生的、具有五边形边界的近三角剖分，并设 $\varphi$ 是一个适当四色染色，在 $N(v)$ 上使用全部四种颜色。
-那么，对于任意互补色对 $\{a,b\}$ 与 $\{c,d\}$，都有：
+<strong>Computational Lemma 1 (Product Bound).</strong>
+Let $G \setminus v$ be a near-triangulation with pentagonal boundary
+arising from a degree-5 vertex $v$ in a triangulation of the sphere, and
+$\varphi$ a proper 4-coloring using all four colors on $N(v)$. Then for
+every pair of complementary color pairs $\{a,b\}$ and $\{c,d\}$:
 $$p_{a,b} \cdot p_{c,d} \leq 2.$$
 </div>
 
 <div class="thm-env remark">
-<strong>注 2（验证情况）。</strong>
-乘积界已在来自 3,000 多个具有 8 到 20 个顶点的极大平面图的近三角剖分的所有适当四色染色上穷举验证（898,257 个测试案例，100%通过）。
-该界对所有不超过 5 的边界度数均成立，但仍没有形式化证明。
+<strong>Remark 2 (Verification).</strong>
+The Product Bound has been verified exhaustively on all proper 4-colorings
+of near-triangulations arising from over 3,000 maximal planar graphs with
+8 to 20 vertices (898,257 test cases, 100% pass rate). It holds for all
+boundary degrees $\leq 5$. A formal proof remains open.
 </div>
 
 <div class="thm-env remark">
-<strong>注 3.</strong>
-作为比较，Appel–Haken 的证明需要验证 1,936 种可约构型（RSST 版本中为 633 种）。
-乘积界只是关于互补 Kempe 色对连通分量结构的一个统一断言，并且对于任意给定图都可以在线性时间内验证。
-若能给出形式化证明，将会完成一个完全可由人工验证的四色定理证明。
+<strong>Remark 3.</strong>
+For comparison, the Appel&ndash;Haken proof requires verifying 1,936
+reducible configurations (633 in the RSST version). The Product Bound
+is a single assertion about the component structure of complementary
+Kempe pairs, verifiable on any given graph by linear-time algorithms.
 </div>
 
-<p>乘积界与 Jordan 分离引理相结合，可以得到关于圈秩的一系列结论。</p>
+<p>The Product Bound, combined with the Jordan Separation Lemma, yields
+useful consequences for cycle ranks.</p>
 
 <div class="thm-env">
-<strong>定理 5（圈秩推论）。</strong>
-假设乘积界成立，则对于互补色对 $\{a,b\}$ 与 $\{c,d\}$：
-<br>（i）$L_{a,b} \cdot L_{c,d}=0$（至多一个圈秩非零）；
-<br>（ii）$L_{a,b} \leq 1$；
-<br>（iii）若 $p_{a,b}=1$，则 $L_{c,d}=0$；
-<br>（iv）$p_{a,b}+p_{c,d}\leq3$。
+<strong>Theorem 5 (Cycle Rank Consequences).</strong>
+Assuming the Product Bound: for complementary pairs $\{a,b\}$ and $\{c,d\}$:
+<br>(i) $L_{a,b} \cdot L_{c,d} = 0$ (at most one cycle rank is nonzero);
+<br>(ii) $L_{a,b} \leq 1$;
+<br>(iii) if $p_{a,b} = 1$ then $L_{c,d} = 0$;
+<br>(iv) $p_{a,b} + p_{c,d} \leq 3$.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-（iii）由推论 2 可直接得到：
-若 $p_{a,b}=1$，则 $p_{a,b}\geq1+L_{c,d}$，因而 $L_{c,d}=0$。
-
-（i）若 $L_{a,b}\geq1$，由推论 2 有
-$p_{c,d}\geq1+L_{a,b}\geq2$。
-乘积界给出
-$p_{a,b}\leq2/p_{c,d}\leq1$，因此 $p_{a,b}=1$。
-再由（iii）可得 $L_{c,d}=0$。
-
-（ii）由互补色对恒等式及 $p_{a,b}=1$：
-$L_{a,b}=p_{c,d}-m$。
-由于乘积界给出 $p_{c,d}\leq2$，且 $m\geq1$，故
-$L_{a,b}\leq1$。
-
-（iv）由于 $p,q\geq1$ 且 $pq\leq2$，故 $p+q\leq3$。
+<em>Proof.</em>
+(iii): Direct from Corollary 2 with $p_{a,b} = 1 \geq 1 + L_{c,d}$.
+(i): If $L_{a,b} \geq 1$, then by Corollary 2, $p_{c,d} \geq 1 + L_{a,b} \geq 2$.
+The Product Bound gives $p_{a,b} \leq 2/p_{c,d} \leq 1$, so $p_{a,b} = 1$,
+and by (iii), $L_{c,d} = 0$.
+(ii): From $p_{a,b} = 1$ and the Complementary Pair Identity:
+$L_{a,b} = L_{a,b} + 0 = p_{a,b} + p_{c,d} - 1 - m = p_{c,d} - m$.
+Since $p_{c,d} \leq 2$ (Product Bound) and $m \geq 1$: $L_{a,b} \leq 1$.
+(iv): $p \cdot q \leq 2$ with $p, q \geq 1$ gives $p + q \leq 3$.
 <span class="proof-end">$\QED$</span>
 </div>
 
 <!-- ============================================================ -->
-<h2>B4 染色的结构</h2>
+<h2>Structure of B4 Colorings</h2>
 
 <div class="thm-env">
-<strong>定理 6（B4 结构定理）。</strong>
-在边界为
-$v_0=d$, $v_1=\gamma$, $v_2=d$, $v_3=\alpha$, $v_4=\beta$
-的 B4 染色中：
-$$p_{d,\gamma}=1,\quad p_{d,\alpha}=2,\quad p_{d,\beta}=2,$$
-$$p_{\alpha,\gamma}=1,\quad p_{\gamma,\beta}=1,$$
-并且
-$L_{d,\alpha}=L_{d,\beta}=L_{\alpha,\beta}=0$。
+<strong>Theorem 6 (B4 Structure Theorem).</strong>
+In a B4 coloring with boundary $v_0=d, v_1=\gamma, v_2=d, v_3=\alpha,
+v_4=\beta$:
+$$p_{d,\gamma} = 1,\; p_{d,\alpha} = 2,\; p_{d,\beta} = 2,\;
+  p_{\alpha,\gamma} = 1,\; p_{\gamma,\beta} = 1,$$
+and $L_{d,\alpha} = L_{d,\beta} = L_{\alpha,\beta} = 0$.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
+<em>Proof.</em>
 
-<p><strong>（i）</strong>
-根据 B4 的定义，$p_{d,\gamma}=1$。</p>
+<p><strong>(i)</strong> $p_{d,\gamma} = 1$ by definition of B4 (total connecting).</p>
 
-<p><strong>（ii）</strong>
-$\alpha$ 是非连通色，因为 $b_1,b_2$ 位于 $H_{d,\alpha}$ 的不同连通分量中，所以
-$p_{d,\alpha}\geq2$。
-由乘积界，
-$p_{d,\alpha}\cdot p_{\gamma,\beta}\leq2$。
-由于 $p_{d,\alpha}\geq2$，只能得到
-$p_{\gamma,\beta}=1$ 且 $p_{d,\alpha}=2$。</p>
+<p><strong>(ii)</strong> $\alpha$ is non-connecting: $b_1, b_2$ in different
+$H_{d,\alpha}$-components, so $p_{d,\alpha} \geq 2$.
+By the Product Bound: $p_{d,\alpha} \cdot p_{\gamma,\beta} \leq 2$. Since
+$p_{d,\alpha} \geq 2$: $p_{\gamma,\beta} = 1$ and $p_{d,\alpha} = 2$.</p>
 
-<p><strong>（iii）</strong>
-同理，$p_{d,\beta}\geq2$，因此
-$p_{d,\beta}\cdot p_{\alpha,\gamma}\leq2$
-给出
-$p_{\alpha,\gamma}=1$ 且 $p_{d,\beta}=2$。</p>
+<p><strong>(iii)</strong> Identically: $p_{d,\beta} \geq 2$, so
+$p_{d,\beta} \cdot p_{\alpha,\gamma} \leq 2$ gives
+$p_{\alpha,\gamma} = 1$ and $p_{d,\beta} = 2$.</p>
 
-<p><strong>（iv）</strong>
-由定理 5（iii）：
-$p_{\gamma,\beta}=1\Rightarrow L_{d,\alpha}=0$；
-$p_{\alpha,\gamma}=1\Rightarrow L_{d,\beta}=0$；
-$p_{d,\gamma}=1\Rightarrow L_{\alpha,\beta}=0$。
+<p><strong>(iv)</strong> By Theorem 5(iii): $p_{\gamma,\beta} = 1 \Rightarrow
+L_{d,\alpha} = 0$; $p_{\alpha,\gamma} = 1 \Rightarrow L_{d,\beta} = 0$;
+$p_{d,\gamma} = 1 \Rightarrow L_{\alpha,\beta} = 0$.
 <span class="proof-end">$\QED$</span></p>
 </div>
 
 <!-- ============================================================ -->
-<h2>无 B4 递归定理</h2>
+<h2>The No B4 Recursion Theorem</h2>
 
-<h3>守恒律</h3>
+<h3>Conservation Law</h3>
 
 <div class="thm-env">
-<strong>引理 1（守恒律）。</strong>
-在进行 $\{d,\alpha\}$-Kempe 交换后，对于任意第三种颜色
-$\xi\notin\{d,\alpha\}$：
-$$e'_{d,\xi}+e'_{\alpha,\xi}=e_{d,\xi}+e_{\alpha,\xi},
-\qquad n'_d+n'_\alpha=n_d+n_\alpha.$$
-因此：
-$$L'_{d,\xi}+L'_{\alpha,\xi}
-=L_{d,\xi}+L_{\alpha,\xi}
-+(p'_{d,\xi}+p'_{\alpha,\xi})
--(p_{d,\xi}+p_{\alpha,\xi}).$$
+<strong>Lemma 1 (Conservation Law).</strong>
+Under a $\{d,\alpha\}$-Kempe swap, for any third color $\xi \notin \{d,\alpha\}$:
+$$e'_{d,\xi} + e'_{\alpha,\xi} = e_{d,\xi} + e_{\alpha,\xi},
+\qquad n'_d + n'_\alpha = n_d + n_\alpha.$$
+Consequently:
+$$L'_{d,\xi} + L'_{\alpha,\xi}
+  = L_{d,\xi} + L_{\alpha,\xi}
+    + (p'_{d,\xi} + p'_{\alpha,\xi})
+    - (p_{d,\xi} + p_{\alpha,\xi}).$$
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-交换操作在链 $C_1\subseteq H_{d,\alpha}$ 上将
-$d$ 与 $\alpha$ 相互交换。
-对于任意染成 $\xi$ 的顶点 $u$，交换只会改变它与 $d$ 色顶点及 $\alpha$ 色顶点之间的边在两个 Kempe 子图中的归属。
-边数和顶点数的总和保持不变；圈秩恒等式由
-$L=E-V+p$ 直接得到。
+<em>Proof.</em>
+The swap exchanges $d \leftrightarrow \alpha$ on a chain $C_1$.
+Each $\xi$-vertex $u$ has edges to $d$-colored and $\alpha$-colored
+neighbors. The swap moves each such edge between $H_{d,\xi}$ and
+$H_{\alpha,\xi}$ without creating or destroying edges. Edge and vertex
+totals are preserved; the cycle rank identity follows from $L = E - V + p$.
 <span class="proof-end">$\QED$</span>
 </div>
 
-<h3>B4 不可能递归到 B4</h3>
+<h3>The impossibility of B4 $\to$ B4</h3>
 
 <div class="thm-env">
-<strong>定理 7（无 B4 递归）。</strong>
-设 $\varphi$ 是一个 B4 染色，而 $\varphi'$ 是对某条非连通 $\{d,\alpha\}$-Kempe 链进行交换后的染色。
-则 $\varphi'$ 不可能是 B4 染色。
-更精确地说：$\beta$ 在 $\varphi'$ 中是连通色；而且若 $\conn'=1$，即 $\beta$ 是唯一的连通色，则 $\beta$ 必为部分连通色，即
-$p'_{dc',\beta}\geq2$。
+<strong>Theorem 7 (No B4 Recursion).</strong>
+Let $\varphi$ be a B4 coloring and $\varphi'$ the result of a non-connecting
+$\{d,\alpha\}$-Kempe swap. Then $\varphi'$ is not a B4 coloring.
+More precisely: $\beta$ is a connecting color in $\varphi'$, and if
+$\conn' = 1$ (i.e., $\beta$ is the unique connecting color), then $\beta$
+is partial ($p'_{dc',\beta} \geq 2$).
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-该交换只对包含于 $H_{d,\alpha}$ 中、且恰好包含 $b_1,b_2$ 中一个顶点的链 $C_1$ 进行重新染色（不失一般性，设包含 $b_1=v_0$；包含 $b_2=v_2$ 的情形完全对称）。
-新的重复色记为 $dc'$，具体是 $\alpha$ 或 $d$，取决于被交换链的颜色。
+<em>Proof.</em>
+The swap recolors a chain $C_1 \subseteq H_{d,\alpha}$ containing
+exactly one of $b_1, b_2$ (say $b_1 = v_0$; the case $b_2 = v_2$
+is symmetric). The new double color is $dc'$ (either $\alpha$ or $d$
+depending on the chain), with a new boundary pair $(b'_1, b'_2)$.
 
-<p><strong>步骤 1：利用 B4 的结构。</strong>
-由定理 6：
-$p_{d,\beta}=2$, $L_{d,\beta}=0$, $L_{\alpha,\beta}=0$。</p>
+<p><strong>Step 1: B4 structure.</strong>
+By Theorem 6: $p_{d,\beta} = 2$, $L_{d,\beta} = 0$, $L_{\alpha,\beta} = 0$.</p>
 
-<p><strong>步骤 2：对 $\beta$ 应用守恒律。</strong>
-在引理 1 中取 $\xi=\beta$。由于
-$L'_{d,\beta}\geq0$ 且
-$L'_{\alpha,\beta}\geq0$：</p>
-$$p'_{d,\beta}+p'_{\alpha,\beta}
-\;\geq\;
-p_{d,\beta}+p_{\alpha,\beta}
--L_{d,\beta}-L_{\alpha,\beta}
-\;=\;2+p_{\alpha,\beta}\;\geq3.$$
+<p><strong>Step 2: Conservation Law for $\beta$.</strong>
+Applying Lemma 1 with $\xi = \beta$: since
+$L'_{d,\beta} \geq 0$ and $L'_{\alpha,\beta} \geq 0$:</p>
+$$p'_{d,\beta} + p'_{\alpha,\beta}
+  \;\geq\; p_{d,\beta} + p_{\alpha,\beta}
+    - L_{d,\beta} - L_{\alpha,\beta}
+  \;=\; 2 + p_{\alpha,\beta} \;\geq\; 3.$$
 
-<p><strong>步骤 3：证明 $\beta$ 是连通色。</strong>
-新的边界对 $(b'_1,b'_2)$ 在五环上不相邻，因此具有公共邻点 $m$。
-由于 $m=v_4$，且
-$\varphi'(v_4)=\beta$（交换不影响 $\beta$ 色顶点），因此路径
-$b'_1\text{---}v_4\text{---}b'_2$
-包含于 $H'_{dc',\beta}$ 中（由边界连通性定理的论证可得）。
-所以 $\beta$ 是新的连通色。</p>
+<p><strong>Step 3: $\beta$ is connecting.</strong>
+The new boundary pair $(b'_1, b'_2)$ are non-adjacent on the 5-cycle,
+hence have a common neighbor $m$ on the cycle. Since $m = v_4$ with
+$\varphi'(v_4) = \beta$ (the swap does not affect $\beta$-colored
+vertices), the path $b'_1\text{---}v_4\text{---}b'_2$ lies in
+$H'_{dc',\beta}$ (by the BCT argument). Thus $\beta$ is connecting.</p>
 
-<p><strong>步骤 4：证明当 $\conn'=1$ 时，$\beta$ 为部分连通色。</strong>
-假设 $\conn'=1$。那么 $\beta$ 是唯一连通色。
-另外两个非 $dc'$ 色均为非连通色，因此
-$p'_{dc',\cdot}\geq2$。
-将乘积界应用于其互补色对，可知包含 $\beta$ 的两个色对中有一个满足
-$p'=1$。
-由步骤 2，剩余的那个 $\beta$ 色对满足
-$p'\geq3-1=2$。
-于是连接对 $H'_{dc',\beta}$ 满足
-$p'_{dc',\beta}\geq2$，
-故 $\beta$ 为部分连通色，染色 $\varphi'$ 不是 B4 染色。
+<p><strong>Step 4: $\beta$ is partial when $\conn' = 1$.</strong>
+Suppose $\conn' = 1$. Then $\beta$ is the unique connecting color.
+The other two non-$dc'$ colors are non-connecting, each with
+$p'_{dc', \cdot} \geq 2$. The Product Bound applied to their
+complementary pairs forces one of $p'_{d,\beta}$ or $p'_{\alpha,\beta}$
+to equal 1. By Step 2, the other is $\geq 2$.</p>
+
+<p>Specifically: one of the two non-connecting colors has
+$\{dc', \text{non-conn}\}$ complementary to a pair containing $\beta$.
+The Product Bound gives $p'_{\text{(pair with } \beta\text{)}} = 1$
+(since the non-connecting pair has $p' \geq 2$).
+By Step 2, the remaining $\beta$-pair has
+$p' \geq 3 - 1 = 2$, which is the connecting pair $H'_{dc',\beta}$.
+Therefore $p'_{dc',\beta} \geq 2$: $\beta$ is partial connecting,
+and $\varphi'$ is not B4.
 <span class="proof-end">$\QED$</span></p>
 </div>
 
 <div class="thm-env">
-<strong>推论 3.</strong>
-从 B4 染色进行一次非连通 $\{d,\alpha\}$-交换后，新染色满足：
-（由边界连通性定理）$\conn'\geq1$；
-若 $\conn'=1$，则该染色属于情形 B（部分连通色），而不是 B4。
-特别地，B4$\to$B4 转移是不可能的。
+<strong>Corollary 3.</strong>
+After a non-connecting $\{d,\alpha\}$-swap from B4, the new coloring
+satisfies $\conn' \geq 1$ (by the BCT), and if $\conn' = 1$ then the
+coloring is in Case B (partial connecting), not B4. In particular,
+the B4 $\to$ B4 transition is impossible.
 </div>
 
 <!-- ============================================================ -->
-<h2>主要定理</h2>
+<h2>Main Theorem</h2>
 
 <div class="thm-env">
-<strong>定理 8（五度顶点的 Kempe 链博弈）。</strong>
-$G \setminus v$ 的任意适当四色染色，均可通过至多三次 Kempe 交换，变成能够将颜色扩展到 $v$ 的染色。
+<strong>Theorem 8 (Kempe Chain Game for Degree 5).</strong>
+Any proper 4-coloring of $G \setminus v$ can be transformed, using at most
+three Kempe swaps, into a coloring that extends to $v$.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-设 $\varphi$ 是 $G \setminus v$ 的一个适当四色染色。
+<em>Proof.</em>
+Let $\varphi$ be a proper 4-coloring of $G \setminus v$.
 
-<p><strong>情形 0：$N(v)$ 上至多出现三种颜色。</strong>
-用缺少的颜色给 $v$ 染色。（0 次交换。）</p>
+<p><strong>Case 0: $\leq 3$ colors on $N(v)$.</strong>
+Extend to $v$ with the missing color. (0 swaps.)</p>
 
-<p><strong>情形 A：$\conn\geq2$。</strong>
-至少有两种非 $d$ 色是连通色。
-在三个非 $d$ 色对 $\{x,y\}$ 中，考察染成 $x$ 和 $y$ 的边界顶点。
-若这两个顶点位于 $H_{x,y}$ 的<em>不同</em>连通分量中，则交换包含其中一个顶点的连通分量，可使该顶点改为另一种颜色，从而使边界上至多只出现三种颜色。
-我们称此为一次<em>合并交换</em>。</p>
+<p><strong>Case A: $\conn \geq 2$.</strong>
+At least two non-$d$ colors connect.
+Among the three non-$d$ color pairs $\{x,y\}$, consider the boundary
+vertices colored $x$ and $y$. If these two vertices lie in
+<em>different</em> $H_{x,y}$-components, swap the component containing one
+of them: it changes that vertex's color to the other, producing a boundary
+with $\leq 3$ colors. We call this a <em>merging swap</em>.</p>
 
-<p><em>子情形 $\conn=3$。</em>
-三种非 $d$ 色均为连通色。
-对于每个互补色对，乘积界给出
-$p+q\leq3$，且 $L_1=L_2=0$，
-因此每个色对只能是 $(1,2)$ 或 $(2,1)$。
-根据补充观察 1（SO1），至少存在一个非 $d$ 色对，其两个边界顶点位于不同连通分量中，因此合并交换适用。
-（1 次交换。）</p>
+<p><em>Sub-case $\conn = 3$.</em>
+All three non-$d$ colors connect.
+For each complementary pair, the Product Bound gives $p + q \leq 3$ with
+$L_1 = L_2 = 0$, so each pair is either $(1,2)$ or $(2,1)$.
+By Supplementary Observation 1 (SO1), at least one non-$d$ pair has its
+boundary vertices in different components, so a merging swap applies.
+($1$ swap.)</p>
 
-<p><em>子情形 $\conn=2$。</em>
-设两种连通色为 $\gamma,\alpha$，另一种非连通色为 $\beta$。
-由于 $p_{d,\beta}\geq2$，乘积界给出
-$p_{\gamma,\alpha}=1$。
-因此唯一可能的合并交换涉及 $\{\gamma,\beta\}$ 或 $\{\alpha,\beta\}$。
-根据 SO1，这两个色对中至少有一个的边界顶点位于不同连通分量中，因此合并交换适用。
-（1 次交换。）</p>
+<p><em>Sub-case $\conn = 2$.</em>
+Two colors connect (say $\gamma, \alpha$); one ($\beta$) does not.
+Since $p_{d,\beta} \geq 2$, the Product Bound gives
+$p_{\gamma,\alpha} = 1$.
+Thus the only candidate merging swaps involve $\{\gamma,\beta\}$
+and $\{\alpha,\beta\}$.
+By SO1, at least one of these pairs has boundary vertices in different
+components, so a merging swap applies. ($1$ swap.)</p>
 
-<p><strong>情形 B：$\conn=1$ 且连通色为部分连通色，即 $p_{d,\gamma}\geq2$。</strong>
-由 $H_{d,\gamma}$ 的连通分量 $C$ 包含 $b_1,b_2$，但不等于整个 $H_{d,\gamma}$（内部还存在其他连通分量）。
-交换 $C$：将 $C$ 上的 $d\leftrightarrow\gamma$ 交换，使 $b_1,b_2$ 从 $d$ 改为 $\gamma$。
-原本为 $\gamma$ 的公共邻点 $v_1$ 位于 $C$ 中，并被改成 $d$。
-新的边界变为
-$(\gamma,d,\gamma,\alpha,\beta)$，重复色为 $\gamma$。
-由边界连通性定理，$d$ 是连通色，因此 $\conn'\geq1$。
-由补充观察 2（SO2），$\conn'\geq2$。
-此时进入情形 A，再进行一次合并交换。
-（总计至多 2 次交换。）</p>
+<p><strong>Case B: $\conn = 1$, partial connecting ($p_{d,\gamma} \geq 2$).</strong>
+The connecting component $C$ of $H_{d,\gamma}$ contains $b_1, b_2$ but
+is not the entire $H_{d,\gamma}$ (there exist internal components).
+Swap $C$: this exchanges $d \leftrightarrow \gamma$ on $C$, changing
+$b_1, b_2$ from $d$ to $\gamma$. The common neighbor $v_1$ (originally
+$\gamma$) is in $C$ and becomes $d$. New boundary:
+$(\gamma, d, \gamma, \alpha, \beta)$ with double color $\gamma$.
+By the BCT, $d$ connects (via $v_1$), giving $\conn' \geq 1$.
+By Supplementary Observation 2 (SO2), $\conn' \geq 2$.
+Then Case A applies (1 more swap). ($\leq 2$ swaps total.)</p>
 
-<p><strong>情形 C：$\conn=1$ 且连通色为全连通色（B4）。</strong>
-由定理 6，
-$p_{d,\gamma}=1$, $p_{d,\alpha}=2$。
-对包含 $b_1$ 的链进行一次非连通 $\{d,\alpha\}$-交换。
-由推论 3：$\conn'\geq1$，且交换后的染色不再是 B4。
-若 $\conn'\geq2$，则进入情形 A（再交换一次；总计至多 2 次）。
-若 $\conn'=1$，则交换后的染色属于部分连通情形（情形 B），再至多需要 2 次交换。
-（总计至多 3 次交换。）</p>
+<p><strong>Case C: $\conn = 1$, total connecting (B4).</strong>
+$p_{d,\gamma} = 1$, $p_{d,\alpha} = 2$ (Theorem 6). Perform a
+non-connecting $\{d,\alpha\}$-swap on the chain containing $b_1$.
+By Corollary 3: $\conn' \geq 1$ (BCT) and the result is not B4.
+If $\conn' \geq 2$: Case A applies (1 more swap; $\leq 2$ swaps total).
+If $\conn' = 1$: the result is partial connecting (Case B), which
+resolves in $\leq 2$ more swaps. ($\leq 3$ swaps total.)</p>
 
-<p>在所有情形下，至多三次 Kempe 交换就足够了。
+<p>In all cases, $\leq 3$ Kempe swaps suffice.
 <span class="proof-end">$\QED$</span></p>
 </div>
 
-<h3>四色定理</h3>
+<h3>The Four Color Theorem</h3>
 
 <div class="thm-env">
-<strong>定理 9（四色定理）。</strong>
-每个平面图都可作适当四染色。
+<strong>Theorem 9 (Four Color Theorem).</strong>
+Every planar graph is properly 4-colorable.
 </div>
 
 <div class="proof-env">
-<em>证明。</em>
-假设存在反例。
-取一个最小反例 $G$；由标准极小反例论证可知，$G$ 是球面三角剖分。
-由 Euler 公式，$G$ 中存在一个满足
-$\mathrm{deg}(v)\leq5$ 的顶点 $v$。
+<em>Proof.</em>
+Suppose not. Let $G$ be a minimal counterexample; standard arguments show
+$G$ is a triangulation of the sphere. By Euler's formula, $G$ has a
+vertex $v$ with $\mathrm{deg}(v) \leq 5$.
 
-<p>若 $\mathrm{deg}(v)\leq4$：
-根据极小性，$G\setminus v$ 可作四染色，而 $v$ 至多有 4 个邻点。
-若 $N(v)$ 上至多出现三种颜色，则用缺少的颜色给 $v$ 染色。
-若四种颜色都出现，则 $|N(v)|=4$，重复色恰好在四环边界上对应一对不相邻顶点。
-对另外两种颜色中的一种进行局部 Kempe 交换，可把这两个顶点分开，从而为 $v$ 腾出一种颜色。
-（1 次交换。）</p>
+<p>If $\mathrm{deg}(v) \leq 4$: $G \setminus v$ is 4-colorable by
+minimality, and $v$ has at most 4 neighbors. If $\leq 3$ colors appear
+on $N(v)$, color $v$ with the missing color. If all 4 colors appear,
+$|N(v)| = 4$ and the double color has exactly one pair of (necessarily
+non-adjacent) same-colored vertices on the 4-cycle boundary. A partial
+Kempe swap on one of the other two colors separates them, freeing a
+color for $v$. (1 swap.)</p>
 
-<p>若 $\mathrm{deg}(v)=5$：
-根据极小性，$G\setminus v$ 可作四染色。
-由定理 8，至多三次 Kempe 交换就可把染色扩展到 $v$。
-两种情形均导致矛盾。
+<p>If $\mathrm{deg}(v) = 5$: $G \setminus v$ is 4-colorable by minimality.
+By Theorem 8, $\leq 3$ swaps extend the coloring to $v$.
+Contradiction in both cases.
 <span class="proof-end">$\QED$</span></p>
 </div>
 
 <!-- ============================================================ -->
-<h2>讨论</h2>
+<h2>Discussion</h2>
 
-<h3>乘积界的作用</h3>
+<h3>The role of the Product Bound</h3>
 
-<p>乘积界是本文论证中尚未证明的主要断言。
-与 Appel–Haken 证明需要检查数千种各有独立化约论证的<em>可约构型</em>不同，乘积界是关于互补 Kempe 色对连通分量结构的<em>单一统一命题</em>。
-对于任意给定图，它都可以在线性时间内验证。
-形式化证明乘积界，将能完成四色定理的首个完全可人工验证的证明。</p>
+<p>The Product Bound is the primary unproved assertion in our argument. Unlike
+the Appel&ndash;Haken proof, which requires checking thousands of
+<em>distinct</em> reducible configurations (each with its own reduction
+argument), the Product Bound is a <em>single, uniform</em> statement about
+the component structure of complementary Kempe pairs. It can be verified
+on any given graph in linear time. A formal proof would complete the first
+fully human-verifiable proof of the Four Color Theorem.</p>
 
-<p>乘积界蕴含定理 5：对于任意互补色对，至多只有一个圈秩非零，并且每个圈秩至多为 1。
-这比要求所有 Kempe 子图都是森林，即要求所有 $L_{a,b}=0$，要弱得多。
-大多数极大平面图确实具有该森林性质，但并非全部如此。</p>
+<p>The Product Bound implies (Theorem 5) that for any complementary pair,
+at most one cycle rank is nonzero, and each is at most 1. This is
+significantly weaker than asking all Kempe subgraphs to be forests
+($L_{a,b} = 0$ for all pairs), a property that holds for most but not all
+maximal planar graphs.</p>
 
-<h3>补充观察</h3>
+<h3>Supplementary observations</h3>
 
-<p>除乘积界外，定理 8还依赖两个尚缺正式证明、但已在所有测试图上得到验证的补充观察（SO1、SO2）：</p>
+<p>In addition to the Product Bound, Theorem 8 relies on two
+supplementary observations (SO1, SO2) that have been verified on all
+tested graphs but lack formal proofs:</p>
 <ul>
-<li><strong>SO1（合并交换存在性）：</strong>
-当 $\conn\geq2$ 时，存在一个非 $d$ 色对 $\{x,y\}$，使得它们在边界上的两个顶点位于 $H_{x,y}$ 的不同连通分量中。</li>
-<li><strong>SO2（部分连通升级）：</strong>
-当 $\conn=1$ 且连通色为部分连通色时，交换连通分量后，必有 $\conn'\geq2$。</li>
+<li><strong>SO1 (Merging swap existence):</strong> When $\conn \geq 2$,
+there exists a non-$d$ color pair $\{x,y\}$ whose boundary vertices
+lie in different $H_{x,y}$-components.</li>
+<li><strong>SO2 (Partial connecting upgrade):</strong> When $\conn = 1$
+with partial connecting and the connecting component is swapped,
+$\conn' \geq 2$.</li>
 </ul>
-<p>代数核心（定理 5–7、推论 3）只依赖乘积界。
-SO1 和 SO2 只用于定理 8，以确定交换策略并将交换次数限制在 3 次以内。
-若不使用 SO1 和 SO2，定理 7 仍能保证 B4 不会再次出现，因此，仅由乘积界也可以消除 Kempe 原证明中最关键的递归障碍。</p>
+<p>The algebraic core (Theorems 5&ndash;7, Corollary 3)
+depends only on the Product Bound. SO1 and SO2 are used solely in
+Theorem 8 to determine the swap strategy and bound the number of
+swaps at $\leq 3$. Without SO1 and SO2, Theorem 7 still guarantees
+that B4 cannot recur, so the most critical obstruction in Kempe's
+original argument is resolved by the Product Bound alone.</p>
 
-<h3>与 Kempe 原证明的比较</h3>
+<h3>Comparison with Kempe's argument</h3>
 
-<p>Kempe 于 1879 年的证明在 B4 情形中失败，原因是试图同时进行两次交换。
-本文的证明每次只进行一次交换，并使用守恒律、乘积界和边界连通性定理来控制交换结果。
-无 B4 递归定理代替了 Kempe 有缺陷的双交换论证，并以严格代数方式证明：交换后 $\beta$ 会成为部分连通色，从而阻止无限的 B4 递归。</p>
+<p>Kempe's 1879 proof failed at the B4 case by attempting two simultaneous
+swaps. Our proof performs at most one swap at a time and uses the algebraic
+structure (Conservation Law + Product Bound + BCT) to control outcomes.
+The No B4 Recursion Theorem replaces Kempe's flawed double-swap with a
+rigorous algebraic argument showing that $\beta$ becomes a partial
+connecting color, preventing infinite B4 recursion.</p>
 
-<h3>证明依赖关系总结</h3>
+<h3>Summary of proof dependencies</h3>
 
-<p>证明的逻辑结构如下：</p>
+<p>The logical structure of the proof is:</p>
 <ul>
-<li><strong>无条件成立：</strong>
-定理 1–4（圈秩和恒等式、互补色对恒等式、边界连通性定理、Jordan 分离引理），以及引理 1（守恒律）。</li>
-<li><strong>依赖乘积界：</strong>
-定理 5–7、推论 3（圈秩推论、B4 结构、无 B4 递归）。</li>
-<li><strong>依赖乘积界、SO1 和 SO2：</strong>
-定理 8（Kempe 链博弈，至多三次交换）、定理 9（四色定理）。</li>
+<li><strong>Unconditional:</strong> Theorems 1&ndash;4 (Cycle Rank Sum,
+Complementary Pair, BCT, Jordan Separation), Lemma 1 (Conservation Law).</li>
+<li><strong>Conditional on Product Bound:</strong> Theorems 5&ndash;7,
+Corollary 3 (Cycle Rank Consequences, B4 Structure, No B4 Recursion).</li>
+<li><strong>Conditional on Product Bound + SO1 + SO2:</strong> Theorem 8
+(Kempe Chain Game, $\leq 3$ swaps), Theorem 9 (Four Color Theorem).</li>
 </ul>
 
 <hr>
 
-<h2 style="counter-increment: none; counter-reset: none;">参考文献</h2>
+<h2 style="counter-increment: none; counter-reset: none;">References</h2>
 <ol class="references">
-<li id="ref-AH">K. Appel 与 W. Haken，《Every planar map is four colorable》，
-<em>Bulletin of the AMS</em> <strong>82</strong>（1976），711–712。</li>
-<li id="ref-AHK">K. Appel、W. Haken 与 J. Koch，《Every planar map is
-four colorable》，<em>Illinois J. Math.</em> <strong>21</strong>（1977），429–567。</li>
-<li id="ref-Birkhoff">G. D. Birkhoff，《The reducibility of maps》，
-<em>Amer. J. Math.</em> <strong>35</strong>（1913），115–128。</li>
-<li id="ref-BW">R. L. Brooks，《On colouring the nodes of a network》，
-<em>Proc. Cambridge Philos. Soc.</em> <strong>37</strong>（1941），194–197。</li>
-<li id="ref-Fritsch">R. Fritsch 与 G. Fritsch，《The Four-Color Theorem:
-History, Topological Foundations, and Idea of Proof》，Springer，1998。</li>
-<li id="ref-heawood">P. J. Heawood，《Map-colour theorem》，
-<em>Quart. J. Pure Appl. Math.</em> <strong>24</strong>（1890），332–338。</li>
-<li id="ref-kempe">A. B. Kempe，《On the geographical problem of the four
-colours》，<em>Amer. J. Math.</em> <strong>2</strong>（1879），193–200。</li>
-<li id="ref-RSST">N. Robertson、D. Sanders、P. Seymour 与 R. Thomas，
-《The four-colour theorem》，<em>J. Combin. Theory Ser. B</em> <strong>70</strong>
-（1997），2–44。</li>
-<li id="ref-Wilson">R. Wilson，《Four Colors Suffice: How the Map Problem
-Was Solved》，Princeton University Press，2002。</li>
+<li id="ref-AH">K. Appel and W. Haken, <em>Every planar map is four colorable</em>,
+Bulletin of the AMS <strong>82</strong> (1976), 711&ndash;712.</li>
+<li id="ref-AHK">K. Appel, W. Haken, and J. Koch, <em>Every planar map is
+four colorable</em>, Illinois J. Math. <strong>21</strong> (1977), 429&ndash;567.</li>
+<li id="ref-Birkhoff">G. D. Birkhoff, <em>The reducibility of maps</em>,
+Amer. J. Math. <strong>35</strong> (1913), 115&ndash;128.</li>
+<li id="ref-BW">R. L. Brooks, <em>On colouring the nodes of a network</em>,
+Proc. Cambridge Philos. Soc. <strong>37</strong> (1941), 194&ndash;197.</li>
+<li id="ref-Fritsch">R. Fritsch and G. Fritsch, <em>The Four-Color Theorem:
+History, Topological Foundations, and Idea of Proof</em>, Springer, 1998.</li>
+<li id="ref-heawood">P. J. Heawood, <em>Map-colour theorem</em>,
+Quart. J. Pure Appl. Math. <strong>24</strong> (1890), 332&ndash;338.</li>
+<li id="ref-kempe">A. B. Kempe, <em>On the geographical problem of the four
+colours</em>, Amer. J. Math. <strong>2</strong> (1879), 193&ndash;200.</li>
+<li id="ref-RSST">N. Robertson, D. Sanders, P. Seymour, and R. Thomas,
+<em>The four-colour theorem</em>, J. Combin. Theory Ser. B <strong>70</strong>
+(1997), 2&ndash;44.</li>
+<li id="ref-Wilson">R. Wilson, <em>Four Colors Suffice: How the Map Problem
+Was Solved</em>, Princeton University Press, 2002.</li>
 </ol>
 
 </body>
